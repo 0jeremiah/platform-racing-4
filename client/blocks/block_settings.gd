@@ -164,7 +164,8 @@ func reset_settings():
 	can_give_time = time_supply > 0
 
 
-func import_settings(new_settings: Dictionary) -> void:
+func import_settings(new_settings: Dictionary) -> bool:
+	var block_parsed: bool = false
 	reset_settings()
 	if new_settings.has("title"):
 		title = new_settings.title
@@ -205,12 +206,14 @@ func import_settings(new_settings: Dictionary) -> void:
 		can_give_stats = stat_supply > 0
 		can_finish = true
 		can_give_time = time_supply > 0
+		block_parsed = true
 	else:
 		var missing_variables_string = ""
 		for missing_variable in missing_variables:
 			missing_variables_string = missing_variable + " ,"
 		missing_variables_string.substr(0, missing_variables_string.length() - 2)
 		push_warning("These variables for this block are missing: " + missing_variables_string + ".")
+	return block_parsed
 
 
 func import_edited_settings(edited_settings: Dictionary):

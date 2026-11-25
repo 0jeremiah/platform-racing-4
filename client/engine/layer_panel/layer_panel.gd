@@ -10,6 +10,7 @@ const LAYER_ROW = preload("res://engine/layer_panel/layer_row.tscn")
 @onready var move_up_button = $MoveUpButton
 @onready var move_down_button = $MoveDownButton
 @onready var set_anchor_button = $SetAnchorButton
+@onready var layer_visibility_button = $LayerVisibilityButton
 @onready var delete_button = $DeleteButton
 @onready var row_holder = $RowContainer/RowHolder
 @onready var light_settings_color_rect = $LightSettingsColorRect
@@ -30,6 +31,7 @@ var active: bool = false
 var current_layers: Node2D
 var current_editor = null
 var show_layer_type: String = "blocks"
+var opaque_layers: bool = true
 var block_effects = {"teleport_color": false, "arrow_graphic": false, "move_arrow_graphic": false, "mimic_color1": false,
 "mimic_color2": false}
 
@@ -38,6 +40,7 @@ func _ready():
 	new_button.pressed.connect(_new_pressed)
 	move_up_button.pressed.connect(_move_up_layer)
 	move_down_button.pressed.connect(_move_down_layer)
+	layer_visibility_button.pressed.connect(_change_layer_visibility)
 	delete_button.pressed.connect(_delete_pressed)
 	settings_tab.tab_changed.connect(_change_tab)
 	var block_effects_keys = block_effects.keys()
@@ -140,16 +143,12 @@ func render_layers(_show_layer_type: String):
 		visible_layer_array = current_layers.map_layers.get_children()
 		visible_target_layer = current_layers.get_target_map_layer()
 		for visible_layer in visible_layer_array:
-			visible_layer.modulate.a = 0.5
-			if show_layer_type == "blocks" and visible_target_layer == visible_layer.name:
-				visible_layer.modulate.a = 1.0
+			visible_layer.modulate.a = 1.0 if !opaque_layers or opaque_layers and show_layer_type == "blocks" and visible_target_layer == visible_layer.name else 0.5
 	if "art_layers" in current_layers:
 		visible_layer_array = current_layers.art_layers.get_children()
 		visible_target_layer = current_layers.get_target_art_layer()
 		for visible_layer in visible_layer_array:
-			visible_layer.modulate.a = 0.5
-			if show_layer_type == "art" and visible_target_layer == visible_layer.name:
-				visible_layer.modulate.a = 1.0
+			visible_layer.modulate.a = 1.0 if !opaque_layers or opaque_layers and show_layer_type == "art" and visible_target_layer == visible_layer.name else 0.5
 
 
 func disable_box(box: LineEdit):
@@ -282,6 +281,11 @@ func _new_pressed():
 		})
 		current_layers.set_target_art_layer(new_name)
 		_render()
+
+
+func _change_layer_visibility():
+	opaque_layers = layer_visibility_button.button_pressed
+	_render()
 
 
 func _delete_pressed():

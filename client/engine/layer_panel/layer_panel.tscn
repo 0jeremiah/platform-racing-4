@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dh44s6ecidjkp" path="res://engine/layer_panel/layer_panel.gd" id="1_vw7vn"]
 [ext_resource type="Theme" uid="uid://cf25w553mynfo" path="res://theme.tres" id="2_gyawm"]
+[ext_resource type="Texture2D" uid="uid://bmsmvt0amxj3s" path="res://engine/layer_panel/icons/anchor.png" id="3_gyawm"]
+[ext_resource type="Texture2D" uid="uid://by85ggoiyqvpl" path="res://engine/layer_panel/icons/layervisibility.png" id="4_3k4qs"]
 [ext_resource type="Script" uid="uid://b4topjx0jxapw" path="res://ui/editbox.gd" id="4_gyawm"]
 
 [node name="LayerPanel" type="Control" unique_id=292643647]
@@ -33,9 +35,9 @@ text = "+"
 [node name="MoveUpButton" type="Button" parent="." unique_id=1026469292]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 77.5
+offset_left = 64.0
 offset_top = 11.0
-offset_right = 117.5
+offset_right = 104.0
 offset_bottom = 51.0
 focus_mode = 1
 theme = ExtResource("2_gyawm")
@@ -46,9 +48,9 @@ text = "▲"
 [node name="MoveDownButton" type="Button" parent="." unique_id=1331492934]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 145.0
+offset_left = 118.0
 offset_top = 11.0
-offset_right = 185.0
+offset_right = 158.0
 offset_bottom = 51.0
 focus_mode = 1
 theme = ExtResource("2_gyawm")
@@ -59,15 +61,31 @@ text = "▼"
 [node name="SetAnchorButton" type="Button" parent="." unique_id=638074599]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 212.5
+offset_left = 172.0
 offset_top = 11.0
-offset_right = 252.5
+offset_right = 212.0
 offset_bottom = 51.0
 focus_mode = 1
 theme = ExtResource("2_gyawm")
 theme_override_font_sizes/font_size = 20
 disabled = true
-text = "⊕"
+icon = ExtResource("3_gyawm")
+expand_icon = true
+
+[node name="LayerVisibilityButton" type="Button" parent="." unique_id=568321013]
+layout_mode = 1
+anchors_preset = -1
+offset_left = 226.0
+offset_top = 10.0
+offset_right = 266.0
+offset_bottom = 50.0
+focus_mode = 1
+theme = ExtResource("2_gyawm")
+theme_override_font_sizes/font_size = 20
+toggle_mode = true
+button_pressed = true
+icon = ExtResource("4_3k4qs")
+expand_icon = true
 
 [node name="DeleteButton" type="Button" parent="." unique_id=1515104873]
 layout_mode = 1

@@ -388,14 +388,15 @@ func convert_pr2_blocks_to_pr4(pr2_block_string: String) -> Dictionary:
 
 
 func convert_drawbg(pr2_drawbg_string: String, layer_scale: float = 1.0):
+	var safe_layer_scale = 1.0 if layer_scale == 0.0 else layer_scale
 	var brush_position = Vector2(0.0, 0.0)
-	var brush_size: float = 4.0 * pr2_to_pr4_scale_ratio
+	var brush_size: float = 4.0 * (pr2_to_pr4_scale_ratio / safe_layer_scale)
 	var brush_color: Color = Color("000000")
 	var mode = "draw"
 	var pr2_drawbg_string_array = Array(pr2_drawbg_string.split(","))
 	var stamp = preload("res://engine/stamp/stamp.tscn")
 	var text = preload("res://engine/textbox.tscn")
-	var object_position = null
+	var object_position = Vector2(shift_to_default_position)
 	# shift drawbg to default camera position
 	for drawbg_string in pr2_drawbg_string_array:
 		var drawbg_code = drawbg_string.substr(0, 1)
@@ -403,55 +404,47 @@ func convert_drawbg(pr2_drawbg_string: String, layer_scale: float = 1.0):
 		var draw_lines = []
 		if drawbg_code.begins_with("d"):
 			var stroke_array = Array(drawbg_params.split(";"))
-			brush_position = Vector2((((float(stroke_array[0]) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio, (((float(stroke_array[1]) / seg_size) + shift_to_default_position.y) * seg_size) * pr2_to_pr4_scale_ratio) * layer_scale
+			brush_position = Vector2((((float(stroke_array[0]) / seg_size) + (shift_to_default_position.x * safe_layer_scale)) * seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale), (((float(stroke_array[1]) / seg_size) + (shift_to_default_position.y * safe_layer_scale)) * seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale))
 			var stroke_position = Vector2(0.0, 0.0)
 			var stroke_increment: int = 2
 			draw_lines.append(stroke_position)
 			while stroke_increment < stroke_array.size():
-				stroke_position += Vector2(float(stroke_array[stroke_increment]) * pr2_to_pr4_scale_ratio, float(stroke_array[stroke_increment + 1]) * pr2_to_pr4_scale_ratio) * layer_scale
+				stroke_position += Vector2(float(stroke_array[stroke_increment]) * (pr2_to_pr4_scale_ratio / safe_layer_scale), float(stroke_array[stroke_increment + 1]) * (pr2_to_pr4_scale_ratio / safe_layer_scale))
 				draw_lines.append(stroke_position)
 				stroke_increment += 2
 		elif drawbg_code.begins_with("c"):
 			brush_color = get_color(drawbg_params.hex_to_int())
 		elif drawbg_code.begins_with("t"):
-			brush_size = float(drawbg_params) * pr2_to_pr4_scale_ratio
+			brush_size = float(drawbg_params) * (pr2_to_pr4_scale_ratio / safe_layer_scale)
 		elif drawbg_code.begins_with("m"):
 			mode = drawbg_params
 		elif drawbg_code.begins_with("o"):
 			var object_array = Array(drawbg_params.split(";"))
-			var object_id = pr2_objects.get(int(object_array.get(0)))
-			if object_id != null and (object_id.type == "stamp" or object_id.type == "block"):
-				if object_position == null:
-					object_position = Vector2((((float(object_array.get(1)) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio, (((float(object_array.get(2)) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio)
-				else:
-					object_position += Vector2(float(object_array.get(1)) * pr2_to_pr4_scale_ratio, float(object_array.get(2)) * pr2_to_pr4_scale_ratio)
+			var object_id = int(object_array.get(0))
+			var object_info = pr2_objects.get(object_id)
+			if object_info != null:
+				object_position += Vector2(float(object_array.get(1)) * (pr2_to_pr4_scale_ratio / safe_layer_scale), float(object_array.get(2)) * (pr2_to_pr4_scale_ratio / safe_layer_scale))
 				var object_scale = Vector2(1.0, 1.0)
-				if StampManager._stamp_lookup.has(object_id.compat_id) and StampManager._stamp_lookup[object_id.compat_id]["settings"].has("pr2_scale"):
-					object_scale *= Vector2(StampManager._stamp_lookup[object_id.compat_id]["settings"].pr2_scale.x, StampManager._stamp_lookup[object_id.compat_id]["settings"].pr2_scale.y)
 				if (object_array.get(3) != null and object_array.get(3).is_valid_float()) and (object_array.get(4) != null and object_array.get(4).is_valid_float()):
-					object_scale *= Vector2(float(object_array.get(3)), float(object_array.get(4)))
-				#if layer_scale != 0.0:
-					#object_position /= layer_scale
-					#object_scale /= layer_scale
+					object_scale = Vector2(float(object_array.get(3)) / 100, float(object_array.get(4)) / 100)
+				if (pr2_objects[object_id].type == "stamp" or pr2_objects[object_id].type == "block") and StampManager._stamp_lookup.has(object_info.compat_id) and StampManager._stamp_lookup[object_info.compat_id]["settings"].has("pr2_scale"):
+					object_scale *= Vector2(StampManager._stamp_lookup[object_info.compat_id]["settings"].pr2_scale.x, StampManager._stamp_lookup[object_info.compat_id]["settings"].pr2_scale.y)
+				object_scale.scale *= pr2_to_pr4_scale_ratio
 				var stamp_object = stamp.instantiate()
-				stamp_object.set_stamp_properties({"id": object_id.compat_id, "position": {"x": object_position.x, "y": object_position.y}, "scale": {"x": object_scale.x, "y": object_scale.y}})
+				stamp_object.set_stamp_properties({"id": object_info.compat_id, "position": {"x": object_position.x, "y": object_position.y}, "scale": {"x": object_scale.x, "y": object_scale.y}})
 				stamps.add_child(stamp_object)
-				#stamp_object.set_stamp_scale(object_scale)
 		elif drawbg_code.begins_with("u"):
 			var text_array = Array(drawbg_params.split(";"))
 			var text_string = parse_text(text_array.get(0))
 			if object_position == null:
-				object_position = Vector2((((int(text_array.get(1)) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio, (((int(text_array.get(2)) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio)
+				object_position = Vector2((((int(text_array.get(1)) / seg_size) + (shift_to_default_position.x * safe_layer_scale)) * seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale), (((int(text_array.get(2)) / seg_size) + (shift_to_default_position.y * safe_layer_scale)) * seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale))
 			else:
-				object_position += Vector2(int(text_array.get(1)) * pr2_to_pr4_scale_ratio, int(text_array.get(2)) * pr2_to_pr4_scale_ratio)
+				object_position += Vector2(int(text_array.get(1)) * (pr2_to_pr4_scale_ratio / safe_layer_scale), int(text_array.get(2)) * (pr2_to_pr4_scale_ratio / safe_layer_scale))
 			var text_color = get_color(int(text_array.get(3)))
 			var text_scale = Vector2(float(text_array.get(4)) / 100.0, float(text_array.get(5)) / 100.0)
-			#if layer_scale != 0.0:
-				#object_position /= layer_scale
-				#text_scale /= layer_scale
 			var text_object = text.instantiate()
-			texts.add_child(text)
 			text_object.set_text_properties({"text": text_string, "font": "verdana", "font_size": 36, "position": {"x": object_position.x, "y": object_position.y}, "scale": {"x": text_scale.x, "y": text_scale.y}, "color": text_color})
+			texts.add_child(text_object)
 		if mode == "erase":
 			if !draw_lines.is_empty():
 				var line2d = Line2D.new()
@@ -482,6 +475,7 @@ func convert_drawbg(pr2_drawbg_string: String, layer_scale: float = 1.0):
 
 
 func convert_objbg(pr2_objbg_string: String, layer_scale: float = 1.0):
+	var safe_layer_scale = 1.0 if layer_scale == 0.0 else layer_scale
 	var pr2_objbg_string_array = Array(pr2_objbg_string.split(","))
 	var objects_array = []
 	var stamp = preload("res://engine/stamp/stamp.tscn")
@@ -492,60 +486,51 @@ func convert_objbg(pr2_objbg_string: String, layer_scale: float = 1.0):
 		var objbg_params = objbg_string.substr(1)
 		if objbg_code.begins_with("o"):
 			var object_array = Array(objbg_params.split(";"))
-			var object_id = pr2_objects.get(int(object_array.get(0)))
-			if object_id != null and (object_id.type == "stamp" or object_id.type == "block"):
+			var object_id = int(object_array.get(0))
+			var object_info = pr2_objects.get(object_id)
+			if object_info != null:
 				if object_position == null:
-					object_position = Vector2((((float(object_array.get(1)) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio, (((float(object_array.get(2)) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio)
+					object_position = Vector2((((float(object_array.get(1)) / seg_size) + (shift_to_default_position.x * safe_layer_scale)) * seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale), (((float(object_array.get(2)) / seg_size) + (shift_to_default_position.y * safe_layer_scale)) * seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale))
 				else:
-					object_position += Vector2(float(object_array.get(1)) * pr2_to_pr4_scale_ratio, float(object_array.get(2)) * pr2_to_pr4_scale_ratio)
+					object_position += Vector2((float(object_array.get(1)) / seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale), (float(object_array.get(2)) / seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale))
 				var object_scale = Vector2(1.0, 1.0)
-				if StampManager._stamp_lookup.has(object_id.compat_id) and StampManager._stamp_lookup[object_id.compat_id]["settings"].has("pr2_scale"):
-					object_scale *= Vector2(StampManager._stamp_lookup[object_id.compat_id]["settings"].pr2_scale.x, StampManager._stamp_lookup[object_id.compat_id]["settings"].pr2_scale.y)
+				if (pr2_objects[object_id].type == "stamp") and StampManager._stamp_lookup.has(object_info.compat_id) and StampManager._stamp_lookup[object_info.compat_id]["settings"].has("pr2_scale"):
+					object_scale = Vector2(StampManager._stamp_lookup[object_info.compat_id]["settings"].pr2_scale.x, StampManager._stamp_lookup[object_info.compat_id]["settings"].pr2_scale.y)
 				if (object_array.get(3) != null and object_array.get(3).is_valid_float()) and (object_array.get(4) != null and object_array.get(4).is_valid_float()):
-					object_scale *= Vector2(float(object_array.get(3)), float(object_array.get(4)))
-				#if layer_scale != 0.0:
-					#object_position /= layer_scale
-					#object_scale /= layer_scale
+					object_scale *= Vector2(float(object_array.get(3)) / 100, float(object_array.get(4)) / 100)
 				var stamp_object = stamp.instantiate()
-				stamp_object.set_stamp_properties({"id": object_id.compat_id, "position": {"x": object_position.x, "y": object_position.y}, "scale": {"x": object_scale.x, "y": object_scale.y}})
+				stamp_object.set_stamp_properties({"id": object_info.compat_id, "position": {"x": object_position.x, "y": object_position.y}, "scale": {"x": object_scale.x, "y": object_scale.y}})
 				stamps.add_child(stamp_object)
-				#stamp_object.set_stamp_scale(object_scale)
+				objects_array.push_back(stamp_object)
 		elif objbg_code.begins_with("m"):
 			var object_array = Array(objbg_params.split(";"))
 			var stamp_object = objects_array.get(int(object_array.get(0)))
 			if stamp_object != null:
-				stamp_object.position = Vector2((((float(object_array.get(1)) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio, (((float(object_array.get(2)) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio)
+				stamp_object.position = Vector2(float(object_array.get(1)), float(object_array.get(2)))
 		elif objbg_code.begins_with("d"):
 			var stamp_object = objects_array.get(int(objbg_params))
 			if stamp_object:
 				stamp_object.free()
 		elif objbg_code.begins_with("r"):
 			var object_array = Array(objbg_params.split(";"))
-			var object_id = pr2_objects.get(int(object_array.get(0)))
 			var stamp_object = objects_array.get(int(object_array.get(0)))
 			if stamp_object != null:
-				stamp_object.scale = Vector2(float(object_array.get(1) / 100), float(object_array.get(2) / 100))
-				if StampManager._stamp_lookup.has(object_id.compat_id) and StampManager._stamp_lookup[object_id.compat_id]["settings"].has("pr2_scale"):
-					stamp_object.scale *= StampManager._stamp_lookup[object_id.compat_id]["settings"].pr2_scale.x
-					stamp_object.scale *= StampManager._stamp_lookup[object_id.compat_id]["settings"].pr2_scale.y
-				#if layer_scale != 0.0:
-					#stamp_object.scale /= layer_scale
-				stamp_object.scale *= pr2_to_pr4_scale_ratio
+				var stamp_id = stamp_object.id
+				if StampManager._stamp_lookup.has(stamp_id) and StampManager._stamp_lookup[stamp_id]["settings"].has("pr2_scale"):
+					stamp_object.scale = Vector2(StampManager._stamp_lookup[stamp_id]["settings"].pr2_scale.x, StampManager._stamp_lookup[stamp_id]["settings"].pr2_scale.y)
+				stamp_object.scale *= Vector2(float(object_array.get(1) / 100), float(object_array.get(2) / 100))
 		elif objbg_code.begins_with("u"):
 			var object_array = Array(objbg_params.split(";"))
 			var text_string = parse_text(object_array.get(0))
 			if object_position == null:
-				object_position = Vector2((((int(object_array.get(1)) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio, (((int(object_array.get(2)) / seg_size) + shift_to_default_position.x) * seg_size) * pr2_to_pr4_scale_ratio)
+				object_position = Vector2((((float(object_array.get(1)) / seg_size) + (shift_to_default_position.x * safe_layer_scale)) * seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale), (((float(object_array.get(2)) / seg_size) + (shift_to_default_position.y * safe_layer_scale)) * seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale))
 			else:
-				object_position += Vector2(int(object_array.get(1)) * pr2_to_pr4_scale_ratio, int(object_array.get(2)) * pr2_to_pr4_scale_ratio)
+				object_position += Vector2((float(object_array.get(1)) / seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale), (float(object_array.get(2)) / seg_size) * (pr2_to_pr4_scale_ratio / safe_layer_scale))
 			var text_color = get_color(int(object_array.get(3)))
 			var text_scale = Vector2(float(object_array.get(4)) / 100.0, float(object_array.get(5)) / 100.0)
-			#if layer_scale != 0.0:
-				#object_position /= layer_scale
-				#text_scale /= layer_scale
 			var text_object = text.instantiate()
-			texts.add_child(text)
 			text_object.set_text_properties({"text": text_string, "font": "verdana", "font_size": 36, "position": {"x": object_position.x, "y": object_position.y}, "scale": {"x": text_scale.x, "y": text_scale.y}, "color": text_color})
+			texts.add_child(text_object)
 			objects_array.push_back(text_object)
 		elif objbg_code.begins_with("y"):
 			var object_array = Array(objbg_params.split(";"))
@@ -579,13 +564,13 @@ func convert_pr2_level_to_pr4(pr2_level_data: Dictionary, pr2_level_data_array: 
 	var converted_map_layers = []
 	var converted_art_layers = []
 	converted_map_layers.append(convert_pr2_blocks_to_pr4(pr2_level_data_array[1]))
-	converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[5], pr2_level_data_array[2], 10.0, 10, "Art 1"))
-	converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[6], pr2_level_data_array[3], 5.0, 10, "Art 2"))
+	converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[5], pr2_level_data_array[2], 10.0, 8, "Art 1"))
+	converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[6], pr2_level_data_array[3], 5.0, 9, "Art 2"))
 	converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[7], pr2_level_data_array[4], 2.5, 10, "Art 3"))
 	if pr2_level_data_array.get(9) != null:
 		converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[11], pr2_level_data_array[9], 10.0, 11, "Art 0"))
 	if pr2_level_data_array.get(10) != null:
-		converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[12], pr2_level_data_array[10], 20.0, 11, "Art 00"))
+		converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[12], pr2_level_data_array[10], 20.0, 12, "Art 00"))
 	return {
 		"title": pr2_level_data.get("title", "pr2_level"),
 		"description": pr2_level_data.get("note", ""),

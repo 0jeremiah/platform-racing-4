@@ -25,17 +25,17 @@ func init(init_params: Dictionary):
 		if current_editor.has_method("_on_redo_pressed"):
 			jump_menu_node.create_button("Redo (Ctrl-Y)", Callable(current_editor, "_on_redo_pressed"))
 		jump_menu_node.create_separator()
-		if current_editor.has_method("_on_clear_pressed"):
+		if current_editor.has_method("_on_clear_pressed") and current_editor.has_method("_on_confirm_clear"):
 			jump_menu_node.create_button("Clear", Callable(current_editor, "_on_clear_pressed"))
 		if current_editor.has_method("_on_load_pressed"):
-			jump_menu_node.create_button("Load from account", Callable(current_editor, "_on_load_pressed"))
+			jump_menu_node.create_button("Load", Callable(current_editor, "_on_load_pressed"))
 		if current_editor.has_method("_on_save_pressed"):
-			jump_menu_node.create_button("Save to account", Callable(current_editor, "_on_save_pressed"))
+			jump_menu_node.create_button("Save", Callable(current_editor, "_on_save_pressed"))
 		jump_menu_node.create_separator()
 		if current_editor.has_method("_on_import_pressed"):
-			jump_menu_node.create_button("Load from disk", Callable(current_editor, "_on_import_pressed"))
+			jump_menu_node.create_button("Import", Callable(current_editor, "_on_import_pressed"))
 		if current_editor.has_method("_on_export_pressed"):
-			jump_menu_node.create_button("Save to disk", Callable(current_editor, "_on_export_pressed"))
+			jump_menu_node.create_button("Export", Callable(current_editor, "_on_export_pressed"))
 		jump_menu_node.create_separator()
 		if !(current_editor is LevelEditor) and current_editor.has_method("_on_level_editor_pressed"):
 			jump_menu_node.create_button("Goto Level Editor", Callable(current_editor, "_on_level_editor_pressed"))

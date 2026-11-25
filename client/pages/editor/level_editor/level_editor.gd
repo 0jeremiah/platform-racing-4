@@ -140,6 +140,10 @@ func _on_clear_pressed():
 	PopupManager.add_confirm_popup(Callable(self, "_on_confirm_clear"), "WARNING!\n\nDeleting things is like burning paper; once the paper has been burnt, the paper is gone FOREVER.\n\nAre you sure you want to do this?", ui)
 
 
+func _on_confirm_clear():
+	_on_level_load("", "", "")
+
+
 func _on_load_pressed():
 	PopupManager.add_custom_popup(load_popup, {"mode": "level", "load_func": Callable(self, "_on_level_load")}, ui)
 
@@ -173,10 +177,6 @@ func _on_test_pressed():
 	LevelEditor.current_level = level_manager.encode_level()
 	#FileManager.save_level_to_file(LevelEditor.current_level, current_level_name)
 	Main.set_scene(Main.TESTER, {"level": LevelEditor.current_level})
-
-
-func _on_confirm_clear():
-	_on_level_load("", "", "")
 
 
 func _on_level_load(level_folder = current_level_folder, level_name = "", level_description = ""):

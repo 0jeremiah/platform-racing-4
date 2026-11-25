@@ -11,6 +11,7 @@ static var current_block_description: String
 static var block_editor: Node
 
 @onready var save_popup = preload("res://pages/editor/save_popup.gd")
+@onready var file_picker_popup = preload("res://ui/filepicker/filepicker_popup.gd")
 @onready var block_manager: BlockManager = $SubViewportContainer/SubViewport/BlockManager
 #@onready var game_client = get_node("/root/Main/GameClient")
 @onready var editor_camera: Camera2D = $EditorCamera
@@ -24,20 +25,8 @@ static var block_editor: Node
 @onready var editor_menu: Node2D = $UI/EditorMenu
 
 var default_block: Dictionary = {
-	"id": "c-1",
-	"settings": {
-		"title": "Default Block",
-		"description": "Loaded in case no saved blocks are found, nothing is here though.",
-		"matter_type": ConfigurableBlockSettings.SOLID,
-		"block_type": ConfigurableBlockSettings.ACTIVE,
-		"left": {"type": ConfigurableBlockSideSettings.ACTIVE, "params": {}},
-		"right": {"type": ConfigurableBlockSideSettings.ACTIVE, "params": {}},
-		"top": {"type": ConfigurableBlockSideSettings.ACTIVE, "params": {}},
-		"bottom": {"type": ConfigurableBlockSideSettings.ACTIVE, "params": {}},
-		"bump": {"type": ConfigurableBlockSideSettings.ACTIVE, "params": {}},
-		"stand": {"type": ConfigurableBlockSideSettings.ACTIVE, "params": {}},
-		"any_side": {"type": ConfigurableBlockSideSettings.ACTIVE, "params": {}}
-	},
+	"id": "c1",
+	"settings": BlockManager.placeholder_block.settings,
 	"custom_image": {
 		"art_layers": [{
 			"name": "Layer 1",
@@ -94,7 +83,6 @@ func _ready():
 	else:
 		block = default_block
 		_load_block(block)
-		pass
 		#var saved_block = FileManager.load_from_file()
 		#if saved_block:
 			#block = saved_block
@@ -111,6 +99,32 @@ func _load_block(block_data: Dictionary):
 	block_manager.block_layers._layers_loaded()
 
 
+func _import_block(block_dir: String):
+	if FileAccess.file_exists(block_dir):
+		var block_file = FileAccess.open(block_dir, FileAccess.READ)
+		var block_data = block_file.get_as_text()
+		block_file.close()
+		if is_valid_block(block_data):
+			_load_block(JSON.parse_string(block_data))
+		else:
+			PopupManager.add_message_popup("Error loading custom block, make sure the file loaded is a PR4 block, and the file isn't broken, and try again.", ui)
+	else:
+		PopupManager.add_message_popup("The specified path for the block does not exist :(.\nMake sure the path exists, and it wasn't moved, and try again.", ui)
+
+
+func _export_block(block_dir: String):
+	pass
+
+
+func is_valid_block(block_string: String) -> bool:
+	var block_data = JSON.parse_string(block_string)
+	if block_data != null:
+		if !block_data.has("image") and block_data.has("custom_image") and block_data.custom_image.has("art_layers") and block_data.has("settings"):
+			var test_settings = ConfigurableBlockSettings.new()
+			return test_settings.import_settings(block_data.settings)
+	return false
+
+
 func _enable_editing():
 	editor_menu.can_edit = true
 
@@ -125,6 +139,10 @@ func _on_redo_pressed():
 
 func _on_clear_pressed():
 	PopupManager.add_confirm_popup(Callable(self, "_on_confirm_clear"), "WARNING!\n\nDeleting things is like burning paper; once the paper has been burnt, the paper is gone FOREVER.\n\nAre you sure you want to do this?", ui)
+
+
+func _on_confirm_clear():
+	_on_block_load("", "")
 
 
 func _on_level_editor_pressed():
@@ -144,11 +162,11 @@ func _on_save_pressed():
 
 
 func _on_import_pressed():
-	pass
+	PopupManager.add_custom_popup(file_picker_popup, {"mode": "load_file", "load_func": Callable(self, "_import_block"), "extensions_list": ["json"], "title": "-- Import Block --"}, ui)
 
 
 func _on_export_pressed():
-	pass
+	PopupManager.add_custom_popup(file_picker_popup, {"mode": "save_file", "save_func": Callable(self, "_export_block"), "title": "-- Export Block --"}, ui)
 
 
 func _on_back_pressed():
@@ -161,16 +179,15 @@ func _on_block_load(block_name = "", block_description = ""):
 	#FileManager.set_current_block_name(block_name)
 	#FileManager.set_current_block_description(block_description)
 	
-	#var selected_block = default_block
-	#if (block_name != ""):
-		#selected_block = FileManager.load_from_file(block_name)
+	var selected_block = default_block
+	if (block_name != ""):
+		selected_block = FileManager.load_from_file(block_name)
 	
-	#editor_menu.disable_editing()
-	#block_manager.clear()
-	#BlockEditor.current_block = selected_block
-	#await get_tree().create_timer(0.1).timeout
-	#_load_block(selected_block)
-	pass
+	editor_menu.disable_editing()
+	block_manager.clear()
+	BlockEditor.current_block = selected_block
+	await get_tree().create_timer(0.1).timeout
+	_load_block(selected_block)
 
 
 func _on_control_event(event: Dictionary) -> void:
