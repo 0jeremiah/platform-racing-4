@@ -46,7 +46,8 @@ position = Vector2(-1724, 0)
 visible = false
 offset_left = 10.0
 offset_top = 10.0
-offset_bottom = 330.0
+offset_right = 300.0
+offset_bottom = 160.0
 
 [node name="Panel" type="Panel" parent="." unique_id=1604593267]
 layout_mode = 0

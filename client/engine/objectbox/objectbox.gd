@@ -7,11 +7,13 @@ signal object_text_edited
 signal object_options_changed
 
 @onready var gui_touchbox = $GUITouchbox # is here so cursor touches gui and doesn't act weird.
-@onready var select_rect = $SelectRect
-@onready var move_button = $MoveButton
-@onready var edit_text_color_rect = $EditTextColorRect
-@onready var edit_text_rect = $EditTextRect
-@onready var edit_text = $EditText
+@onready var scaler = $Scaler
+@onready var positioner = $Scaler/Positioner
+@onready var select_rect = $Scaler/Positioner/SelectRect
+@onready var move_button = $Scaler/Positioner/MoveButton
+@onready var edit_text_color_rect = $Scaler/Positioner/EditTextColorRect
+@onready var edit_text_rect = $Scaler/Positioner/EditTextRect
+@onready var edit_text = $Scaler/Positioner/EditText
 @onready var buttons = $Buttons
 
 var delete_enabled: bool = true
@@ -31,6 +33,7 @@ var old_scale : Vector2
 var old_mouse_position : Vector2
 var current_layer = null
 var layer_scale = 1.0
+var layer_depth = 1.0
 var layer_rotation = 0.0
 var layer_pivot = Vector2(0.0, 0.0)
 var layer_offset_transform_position = Vector2(0.0, 0.0)
@@ -72,6 +75,7 @@ func _physics_process(_delta: float) -> void:
 			layer_pivot = current_layer.anchor
 		elif current_layer is ArtLayer:
 			layer_scale = current_layer.get_layer_scale()
+			layer_depth = current_layer.get_layer_depth()
 			layer_rotation = current_layer.art_rotation
 			layer_pivot = current_layer.anchor
 			layer_offset_transform_position = current_layer.offset_transform_position
@@ -83,17 +87,24 @@ func _physics_process(_delta: float) -> void:
 	if camera:
 		gui_touchbox.size = get_viewport().get_visible_rect().size / camera.zoom
 		gui_touchbox.global_position = camera.get_screen_center_position() - ((get_viewport().get_visible_rect().size / 2) / camera.zoom)
+		#var screen_center_position = camera.get_screen_center_position()
+		#var safe_depth_x = 0.0 if screen_center_position.x == 0.0 else (screen_center_position.x * layer_depth) / screen_center_position.x
+		#var safe_depth_y = 0.0 if screen_center_position.y == 0.0 else (screen_center_position.y * layer_depth) / screen_center_position.y
+		#var safe_depth_position = Vector2(screen_center_position.x - (screen_center_position.x * safe_depth_x), screen_center_position.y - (screen_center_position.y * safe_depth_y))
+		#offset_transform_position = safe_depth_position
 	gui_touchbox.visible = false
 	if object_info.type != "block" and (mode == "move" or mode == "resize"):
 		gui_touchbox.visible = true
 	if object_info.node:
 		if mode == "resize" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			var safe_scale_x = 1.0 if scaler.scale.x == 0.0 else scaler.scale.x
+			var safe_scale_y = 1.0 if scaler.scale.y == 0.0 else scaler.scale.y
 			var new_scale_x: float = 0.0000000001
-			if old_scale.x / (old_mouse_position.x / get_local_mouse_position().x) != 0:
-				new_scale_x = old_scale.x / (old_mouse_position.x / get_local_mouse_position().x)
+			if old_scale.x / (old_mouse_position.x / (positioner.get_local_mouse_position().x * safe_scale_x)) != 0:
+				new_scale_x = old_scale.x / (old_mouse_position.x / (positioner.get_local_mouse_position().x * safe_scale_x))
 			var new_scale_y: float = 0.0000000001
-			if old_scale.y / (old_mouse_position.y / get_local_mouse_position().y) != 0:
-				new_scale_y = old_scale.y / (old_mouse_position.y / get_local_mouse_position().y)
+			if old_scale.y / (old_mouse_position.y / (positioner.get_local_mouse_position().y * safe_scale_y)) != 0:
+				new_scale_y = old_scale.y / (old_mouse_position.y / (positioner.get_local_mouse_position().y * safe_scale_y))
 			var new_scale: Vector2 = Vector2(1, 1)
 			if Input.is_action_pressed("shift"):
 				if new_scale_x >= new_scale_y:
@@ -106,12 +117,17 @@ func _physics_process(_delta: float) -> void:
 			object_info.node.self_modulate.a = 0.75
 			grab_focus()
 		elif mode == "move" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			var position_x: float = get_local_mouse_position().rotated(deg_to_rad(object_info.rotation)).x - old_mouse_position.x
-			var position_y: float = get_local_mouse_position().rotated(deg_to_rad(object_info.rotation)).y - old_mouse_position.y
-			object_info.position = Vector2(old_position.x + position_x, old_position.y + position_y)
-			object_info.node.global_position = object_info.position
+			var safe_camera_zoom_x = 0.5 if camera == null or camera.zoom.x == 0.0 else camera.zoom.x
+			var safe_camera_zoom_y = 0.5 if camera == null or camera.zoom.y == 0.0 else camera.zoom.y
+			var viewport_position = Vector2(0.0, 0.0) if get_viewport() == null or get_viewport().get_camera_2d() == null else get_viewport().get_mouse_position() / Vector2(safe_camera_zoom_x, safe_camera_zoom_y)
+			var safe_scale_x = 1.0 if scaler.scale.x == 0.0 else scaler.scale.x
+			var safe_scale_y = 1.0 if scaler.scale.y == 0.0 else scaler.scale.y
+			var position_x: float = viewport_position.x - old_mouse_position.x
+			var position_y: float = viewport_position.y - old_mouse_position.y
+			object_info.position = Vector2(old_position.x + (position_x / safe_scale_x), old_position.y + (position_y / safe_scale_y))
+			object_info.node.position = object_info.position
 			object_info.node.self_modulate.a = 0.75
-			move_button.global_position = object_info.position
+			#move_button.global_position = object_info.position
 			grab_focus()
 		elif mode == "text" and edit_text.has_focus():
 			edit_text.size = Vector2(0, 0)
@@ -192,7 +208,8 @@ func update_display():
 		object_info.node.scale = object_info.scale
 		select_rect.size = display_size
 		select_rect.scale = display_scale
-		select_rect.border_width = 3.0 / camera_scale
+		var safe_layer_scale = 1.0 if layer_scale == 0.0 else layer_scale
+		select_rect.border_width = (3.0 / safe_layer_scale) / camera_scale
 		move_button.size = display_size
 		move_button.scale = display_scale
 		edit_text.size = object_info.size
@@ -204,7 +221,8 @@ func update_display():
 		if mode == "text" and object_info.type == "text" and object_info.has("text"):
 			display_size = Vector2(edit_text.size.x * abs(edit_text.scale.x), edit_text.size.y * abs(edit_text.scale.y))
 			display_scale = Vector2(abs(edit_text.scale.x) / edit_text.scale.x, abs(edit_text.scale.y) / edit_text.scale.y)
-		position_buttons(display_size, display_scale, camera_zoom)
+		position_buttons(display_size * scaler.scale, display_scale * scaler.scale, camera_zoom)
+		buttons.position = positioner.position * scaler.scale
 
 
 func position_buttons(rect_size: Vector2, rect_scale: Vector2, camera_zoom: Vector2 = Vector2(1.0, 1.0)) -> void:
@@ -260,8 +278,12 @@ func process_buttons() -> void:
 
 func move_object() -> void:
 	if (object_info.type == "stamp" or object_info.type == "text") and mode != "move" and object_info.node:
+		var camera = null if get_viewport() == null or get_viewport().get_camera_2d() == null else get_viewport().get_camera_2d()
+		var safe_camera_zoom_x = 0.5 if camera == null or camera.zoom.x == 0.0 else camera.zoom.x
+		var safe_camera_zoom_y = 0.5 if camera == null or camera.zoom.y == 0.0 else camera.zoom.y
+		var viewport_position = Vector2(0.0, 0.0) if get_viewport() == null or get_viewport().get_camera_2d() == null else get_viewport().get_mouse_position() / Vector2(safe_camera_zoom_x, safe_camera_zoom_y)
 		old_position = object_info.position
-		old_mouse_position = get_local_mouse_position().rotated(deg_to_rad(object_info.rotation))
+		old_mouse_position = viewport_position
 		select_rect.visible = false
 		buttons.visible = false
 		mode = "move"
@@ -336,11 +358,17 @@ func update_object_box():
 	edit_text_rect.visible = false
 	select_rect.visible = true
 	buttons.visible = true
+	scaler.scale = Vector2(layer_scale, layer_scale)
+	var safe_layer_depth = 1.0 if layer_depth == 0.0 else layer_depth
 	var calculated_position = Vector2(object_info.position.x + (object_info.offset.x * object_info.scale.x), object_info.position.y + (object_info.offset.y * object_info.scale.y))
-	position = calculated_position
-	offset_transform_scale = Vector2(layer_scale, layer_scale)
+	var screen_center_position = Vector2(0.0, 0.0) if get_viewport() == null or get_viewport().get_camera_2d() == null else get_viewport().get_camera_2d().get_screen_center_position()
+	var safe_depth_x = 0.0 if screen_center_position.x == 0.0 else (screen_center_position.x * layer_depth) / screen_center_position.x
+	var safe_depth_y = 0.0 if screen_center_position.y == 0.0 else (screen_center_position.y * layer_depth) / screen_center_position.y
+	var safe_depth_position = Vector2(screen_center_position.x - (screen_center_position.x * safe_depth_x), screen_center_position.y - (screen_center_position.y * safe_depth_y))
+	positioner.position = (calculated_position + ((calculated_position - (calculated_position - safe_depth_position)) / scaler.scale))# + (safe_depth_position * scaler.scale)
 	move_button.position = Vector2.ZERO
-	rotation_degrees = object_info.rotation
+	positioner.rotation_degrees = object_info.rotation
+	buttons.rotation_degrees = object_info.rotation
 	if object_info.node:
 		object_info.node.visible = true
 		object_info.node.self_modulate.a = 1

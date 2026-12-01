@@ -220,8 +220,8 @@ static func _create_blocks(configs: Array) -> void:
 		_blocks[block_id] = block
 
 
-func encode_block(_block_settings: ConfigurableBlockSettings, _sub_viewport: SubViewport) -> Dictionary:
-	return block_encoder.encode(_block_settings, block_layers, _sub_viewport)
+func encode_block(_block_settings: ConfigurableBlockSettings) -> Dictionary:
+	return block_encoder.encode(_block_settings, block_layers)
 
 
 func decode_block(block_data: Dictionary) -> void:
@@ -279,7 +279,7 @@ static func load_default_block_configs():
 						config.image.src = src
 					_blocks_categories[category].append({"id": config.id})
 					configs.append(config)
-					print("Loaded config: %s (id: %s)" % [file_name, config.get("id", "unknown")])
+					print("Loaded config: %s for category " % file_name + category + " (id: %s)" % config.get("id", "unknown"))
 			file_name = dir.get_next()
 		dir.list_dir_end()
 		_blocks_categories[category].sort_custom(func(a, b): return str(a.id).naturalnocasecmp_to(str(b.id)) < 0)

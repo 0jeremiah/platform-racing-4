@@ -2,18 +2,18 @@ extends Node2D
 class_name BlockEncoder
 
 
-func encode(_block_settings: ConfigurableBlockSettings, block_layers: Node2D, sub_viewport: SubViewport) -> Dictionary:
+func encode(_block_settings: ConfigurableBlockSettings, block_layers: Node2D) -> Dictionary:
 	var block = {
 		"title": BlockEditor.current_block_name,
 		"description": BlockEditor.current_block_description,
 		"settings": _block_settings.export_settings(),
 		"custom_image": {
-			"buffer_size" = sub_viewport.get_texture().get_image().get_data().size(),
-			"width" = sub_viewport.get_texture().get_image().get_width(),
-			"height" = sub_viewport.get_texture().get_image().get_height(),
-			"format" = sub_viewport.get_texture().get_image().get_format(),
-			"has_mipmaps" = sub_viewport.get_texture().get_image().has_mipmaps(),
-			"custom_image" =  sub_viewport.get_texture().get_image().get_data().compress(sub_viewport.get_texture().get_image().get_format()),
+			"buffer_size" = block_layers.art_layers_viewport.get_texture().get_image().get_data().size(),
+			"width" = block_layers.art_layers_viewport.get_texture().get_image().get_width(),
+			"height" = block_layers.art_layers_viewport.get_texture().get_image().get_height(),
+			"format" = block_layers.art_layers_viewport.get_texture().get_image().get_format(),
+			"has_mipmaps" = block_layers.art_layers_viewport.get_texture().get_image().has_mipmaps(),
+			"custom_image" = block_layers.art_layers_viewport.get_texture().get_image().get_data().compress(block_layers.art_layers_viewport.get_texture().get_image().get_format()),
 			"art_layers" = []
 		}
 	}

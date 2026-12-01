@@ -12,7 +12,7 @@ static var block_editor: Node
 
 @onready var save_popup = preload("res://pages/editor/save_popup.gd")
 @onready var file_picker_popup = preload("res://ui/filepicker/filepicker_popup.gd")
-@onready var block_manager: BlockManager = $SubViewportContainer/SubViewport/BlockManager
+@onready var block_manager: BlockManager = $BlockManager
 #@onready var game_client = get_node("/root/Main/GameClient")
 @onready var editor_camera: Camera2D = $EditorCamera
 @onready var editor_events: EditorEvents = $EditorEvents
@@ -21,7 +21,6 @@ static var block_editor: Node
 @onready var object_box = $UI/ObjectBoxUI/ObjectBox
 @onready var camera_controls = $UI/CameraControls
 @onready var penciler: Node2D = $Penciler
-@onready var sub_viewport: SubViewport = $SubViewportContainer/SubViewport
 @onready var editor_menu: Node2D = $UI/EditorMenu
 
 var default_block: Dictionary = {
@@ -146,7 +145,7 @@ func _on_confirm_clear():
 
 
 func _on_level_editor_pressed():
-	BlockEditor.current_block = block_manager.encode_block(editor_menu.block_options_menu.block_settings_submenu.block_settings, sub_viewport)
+	BlockEditor.current_block = block_manager.encode_block(editor_menu.block_options_menu.block_settings_submenu.block_settings)
 	#FileManager.save_to_file(BlockEditor.current_block, current_block_name)
 	await Main.set_scene(Main.LEVEL_EDITOR)
 
@@ -157,7 +156,7 @@ func _on_load_pressed():
 
 func _on_save_pressed():
 	await RenderingServer.frame_post_draw
-	BlockEditor.current_block = block_manager.encode_block(editor_menu.block_options_menu.block_settings_submenu.block_settings, sub_viewport)
+	BlockEditor.current_block = block_manager.encode_block(editor_menu.block_options_menu.block_settings_submenu.block_settings)
 	PopupManager.add_custom_popup(save_popup, {"mode": "block", "current_data": BlockEditor.current_block}, ui)
 
 
@@ -170,7 +169,7 @@ func _on_export_pressed():
 
 
 func _on_back_pressed():
-	BlockEditor.current_block = block_manager.encode_block(editor_menu.block_options_menu.block_settings_submenu.block_settings, sub_viewport)
+	BlockEditor.current_block = block_manager.encode_block(editor_menu.block_options_menu.block_settings_submenu.block_settings)
 	#FileManager.save_to_file(BlockEditor.current_block, current_block_name)
 	await Main.set_scene(Main.TITLE)
 

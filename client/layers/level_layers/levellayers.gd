@@ -3,8 +3,10 @@ class_name LevelLayers
 
 signal layers_changed
 
+@onready var art_layers_viewport_container = $ArtLayersViewportContainer
+@onready var art_layers_viewport = $ArtLayersViewportContainer/ArtLayersViewport
+@onready var art_layers = $ArtLayersViewportContainer/ArtLayersViewport/ArtLayers
 @onready var map_layers = $MapLayers
-@onready var art_layers = $ArtLayers
 
 const MAP_LAYER = preload("res://layers/maplayer.tscn")
 const ART_LAYER = preload("res://layers/artlayer.tscn")
@@ -14,6 +16,16 @@ var all_finish_blocks = []
 var start_i = 0
 var map_target_layer: String = ""
 var art_target_layer: String = ""
+
+
+func _process(_delta: float):
+	var main_camera = get_viewport().get_camera_2d()
+	if main_camera:
+		var window_size = get_viewport().get_visible_rect().size
+		art_layers_viewport_container.size = window_size
+		art_layers_viewport.size = window_size
+		art_layers_viewport_container.offset_transform_scale = Vector2(1, 1) / main_camera.zoom
+		art_layers_viewport_container.offset_transform_position = main_camera.get_screen_center_position() - (((window_size / main_camera.zoom) / 2) / art_layers_viewport_container.offset_transform_scale)
 
 
 func clear() -> void:

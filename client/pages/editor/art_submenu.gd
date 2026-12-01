@@ -74,6 +74,7 @@ func _ready() -> void:
 	stamp_button.pressed.connect(_click_art_menu.bind(stamp_button))
 	text_button.pressed.connect(_click_art_menu.bind(text_button))
 	selected_stamp_button.pressed.connect(_show_stamp_picker_popup)
+	color_box_button.parent = self
 	color_box_button.connect("colorbutton_color_changed", _change_color)
 	size_box.connect("slider_value_changed", _change_size)
 	alpha_box.connect("slider_value_changed", _change_alpha)

@@ -1,10 +1,8 @@
 extends Control
 class_name ArtLayer
 
-@onready var lines_viewpoint_container = $LinesViewpointContainer
-@onready var lines_viewport = $LinesViewpointContainer/LinesViewport
-@onready var lines_container = $LinesViewpointContainer/LinesViewport/LinesContainer
-@onready var lines = $LinesViewpointContainer/LinesViewport/LinesContainer/LinesHolder
+@onready var lines_container = $LinesContainer
+@onready var lines = $LinesContainer/Lines
 @onready var stamps_container = $StampsContainer
 @onready var stamps = $StampsContainer/Stamps
 @onready var texts_container = $TextsContainer
@@ -26,35 +24,25 @@ func _ready() -> void:
 	offset_transform_enabled = true
 	offset_transform_visual_only = false
 	offset_transform_pivot_ratio = Vector2(0.0, 0.0)
-	lines_viewpoint_container.offset_transform_enabled = true
-	lines_viewpoint_container.offset_transform_visual_only = false
-	lines_viewpoint_container.offset_transform_pivot_ratio = Vector2(0.0, 0.0)
-	lines_container.offset_transform_enabled = true
-	lines_container.offset_transform_visual_only = false
-	lines_container.offset_transform_pivot_ratio = Vector2(0.0, 0.0)
 
 
 
 func _process(_delta):
-	main_camera = get_viewport().get_camera_2d()
-	if main_camera:
-		var window_size = get_viewport().get_visible_rect().size
-		var screen_center_position = main_camera.get_screen_center_position()
-		var safe_depth_x = 0.0 if screen_center_position.x == 0.0 else (screen_center_position.x * get_layer_depth()) / screen_center_position.x
-		var safe_depth_y = 0.0 if screen_center_position.y == 0.0 else (screen_center_position.y * get_layer_depth()) / screen_center_position.y
-		var safe_depth_position = Vector2(screen_center_position.x - (screen_center_position.x * safe_depth_x), screen_center_position.y - (screen_center_position.y * safe_depth_y))
-		offset_transform_position = Vector2(safe_depth_position.x / get_layer_scale(), safe_depth_position.y / get_layer_scale())
-		lines_viewpoint_container.size = window_size
-		lines_viewport.size = window_size
-		lines_viewpoint_container.scale = (Vector2(1, 1) / get_layer_scale()) / main_camera.zoom
-		lines_viewpoint_container.position = ((main_camera.get_screen_center_position() - ((window_size / main_camera.zoom) / 2)) / get_layer_scale()) - offset_transform_position
-		lines_container.offset_transform_position = ((-lines_viewpoint_container.global_position + safe_depth_position) * main_camera.zoom)
-		lines_container.offset_transform_scale = (Vector2(1, 1) * get_layer_scale()) * main_camera.zoom
+	var viewport = get_viewport()
+	var viewport_parent = null if viewport == null else viewport.get_parent()
+	if viewport != null and viewport_parent is SubViewportContainer:
+		main_camera = viewport_parent.get_parent().get_viewport().get_camera_2d()
+		if main_camera:
+			var screen_center_position = main_camera.get_screen_center_position()
+			var safe_depth_x = 0.0 if screen_center_position.x == 0.0 else (screen_center_position.x * get_layer_depth()) / screen_center_position.x
+			var safe_depth_y = 0.0 if screen_center_position.y == 0.0 else (screen_center_position.y * get_layer_depth()) / screen_center_position.y
+			var safe_depth_position = Vector2(screen_center_position.x - (screen_center_position.x * safe_depth_x), screen_center_position.y - (screen_center_position.y * safe_depth_y))
+			offset_transform_position = ((-viewport.get_parent().global_position + safe_depth_position) * main_camera.zoom)
+			offset_transform_scale = Vector2(get_layer_scale(), get_layer_scale()) * main_camera.zoom
 
 
 func set_z_axis(p_z_axis: float) -> void:
 	z_axis = p_z_axis
-	set_viewport_scale()
 
 
 func get_layer_scale() -> float:
@@ -63,7 +51,6 @@ func get_layer_scale() -> float:
 
 func set_depth(p_depth: float) -> void:
 	depth = p_depth
-	set_viewport_scale()
 
 
 func get_layer_depth() -> float:
@@ -73,12 +60,6 @@ func get_layer_depth() -> float:
 func set_art_anchor(p_anchor: Vector2) -> void:
 	anchor = p_anchor
 	offset_transform_pivot = anchor
-	set_viewport_scale()
-
-
-func set_viewport_scale():
-	scale = Vector2(get_layer_scale(), get_layer_scale())
-	z_index = layer_z_index
 
 
 func set_art_rotation(new_rotation: int) -> void:
@@ -105,28 +86,27 @@ func set_block_effect_settings(new_block_effects_settings: Dictionary):
 
 func set_layer_z_index(p_z_index: int) -> void:
 	layer_z_index = p_z_index
-	set_viewport_scale()
 
 
-func get_stamp_at_position(mouse_position: Vector2) -> Sprite2D:
-	var converted_mouse_position = (mouse_position + offset_transform_position) * get_layer_scale()
+func get_stamp_at_position(viewport_mouse_position: Vector2) -> Sprite2D:
+	var converted_viewport_mouse_position = viewport_mouse_position
 	var stamps_array = stamps.get_children()
 	stamps_array.reverse()
 	for child in stamps_array:
-		if Rect2(Vector2.ZERO, child.texture.get_size()).has_point(child.to_local(converted_mouse_position)):
+		if Rect2(Vector2.ZERO, child.texture.get_size()).has_point(child.to_local(converted_viewport_mouse_position)):
 			var image = child.texture.get_image()
-			if image and image.get_pixelv(child.to_local(converted_mouse_position)).a > 0.0:
+			if image and image.get_pixelv(Vector2i(child.to_local(converted_viewport_mouse_position))).a > 0.0:
 				return child
 			return null
 	return null
 
 
-func get_text_at_position(mouse_position: Vector2) -> Node2D:
-	var converted_mouse_position = (mouse_position + offset_transform_position) * get_layer_scale()
+func get_text_at_position(viewport_mouse_position: Vector2) -> Node2D:
+	var converted_viewport_mouse_position = viewport_mouse_position
 	var texts_array = texts.get_children()
 	texts_array.reverse()
 	for child in texts_array:
-		if Rect2(Vector2.ZERO, child.text_box.size).has_point(child.to_local(converted_mouse_position)):
+		if Rect2(Vector2.ZERO, child.text_box.size).has_point(child.to_local(converted_viewport_mouse_position)):
 			return child
 	return null
 

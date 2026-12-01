@@ -12,6 +12,7 @@
 script = ExtResource("1_bnky5")
 
 [node name="CursorIcon" type="Node2D" parent="." unique_id=823948734]
+visible = false
 z_index = 4096
 
 [node name="CursorColor" type="Sprite2D" parent="CursorIcon" unique_id=1387802804]

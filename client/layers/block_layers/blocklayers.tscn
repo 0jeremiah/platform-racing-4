@@ -5,4 +5,26 @@
 [node name="BlockLayers" type="Node2D" unique_id=1097055353]
 script = ExtResource("1_rcxp4")
 
-[node name="ArtLayers" type="Node2D" parent="." unique_id=763392891]
+[node name="ArtLayersViewer" type="Control" parent="." unique_id=996212611]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = -64.0
+offset_top = -64.0
+offset_right = 64.0
+offset_bottom = 64.0
+
+[node name="ArtLayersViewportContainer" type="SubViewportContainer" parent="ArtLayersViewer" unique_id=698851415]
+layout_mode = 0
+offset_right = 128.0
+offset_bottom = 128.0
+offset_transform_enabled = true
+offset_transform_visual_only = false
+
+[node name="ArtLayersViewport" type="SubViewport" parent="ArtLayersViewer/ArtLayersViewportContainer" unique_id=193544734]
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(128, 128)
+render_target_update_mode = 4
+
+[node name="ArtLayers" type="Node2D" parent="ArtLayersViewer/ArtLayersViewportContainer/ArtLayersViewport" unique_id=763392891]

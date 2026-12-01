@@ -28,7 +28,15 @@ anchors_preset = 0
 offset_right = 3.0
 offset_bottom = 3.0
 
-[node name="SelectRect" type="ReferenceRect" parent="." unique_id=1584531536]
+[node name="Scaler" type="Control" parent="." unique_id=1843675052]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Positioner" type="Control" parent="Scaler" unique_id=1214306324]
+anchors_preset = 0
+
+[node name="SelectRect" type="ReferenceRect" parent="Scaler/Positioner" unique_id=1584531536]
 z_as_relative = false
 layout_mode = 0
 offset_right = 64.0
@@ -38,7 +46,7 @@ border_color = Color(1, 1, 1, 1)
 border_width = 3.0
 editor_only = false
 
-[node name="MoveButton" type="Button" parent="." unique_id=622388927]
+[node name="MoveButton" type="Button" parent="Scaler/Positioner" unique_id=622388927]
 modulate = Color(1, 1, 1, 0)
 z_as_relative = false
 layout_mode = 0
@@ -47,13 +55,13 @@ offset_bottom = 64.0
 focus_mode = 1
 flat = true
 
-[node name="EditTextColorRect" type="ColorRect" parent="." unique_id=912428108]
+[node name="EditTextColorRect" type="ColorRect" parent="Scaler/Positioner" unique_id=912428108]
 visible = false
 layout_mode = 0
 offset_right = 64.0
 offset_bottom = 64.0
 
-[node name="EditTextRect" type="ReferenceRect" parent="." unique_id=279669502]
+[node name="EditTextRect" type="ReferenceRect" parent="Scaler/Positioner" unique_id=279669502]
 visible = false
 layout_mode = 0
 offset_right = 64.0
@@ -61,7 +69,7 @@ offset_bottom = 64.0
 border_color = Color(0, 0, 0, 1)
 editor_only = false
 
-[node name="EditText" type="TextEdit" parent="." unique_id=1314257979]
+[node name="EditText" type="TextEdit" parent="Scaler/Positioner" unique_id=1314257979]
 visible = false
 layout_mode = 0
 offset_right = 76.0

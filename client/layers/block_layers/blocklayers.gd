@@ -3,11 +3,24 @@ class_name BlockLayers
 
 signal layers_changed
 
-@onready var art_layers = $ArtLayers
+@onready var art_layers_viewer = $ArtLayersViewer
+@onready var art_layers_viewport_container = $ArtLayersViewer/ArtLayersViewportContainer
+@onready var art_layers_viewport = $ArtLayersViewer/ArtLayersViewportContainer/ArtLayersViewport
+@onready var art_layers = $ArtLayersViewer/ArtLayersViewportContainer/ArtLayersViewport/ArtLayers
 
 const ART_LAYER = preload("res://layers/artlayer.tscn")
 
 var art_target_layer: String = ""
+
+
+func _process(_delta: float):
+	var main_camera = get_viewport().get_camera_2d()
+	if main_camera:
+		var window_size = get_viewport().get_visible_rect().size
+		art_layers_viewport_container.size = Vector2(Settings.tile_size)
+		art_layers_viewport.size = Vector2(Settings.tile_size)
+		art_layers_viewport_container.offset_transform_scale = Vector2(1, 1) / main_camera.zoom
+		art_layers_viewport_container.offset_transform_position = main_camera.get_screen_center_position() - (((Vector2(Settings.tile_size) / main_camera.zoom) / 2) / art_layers_viewport_container.offset_transform_scale)
 
 
 func clear() -> void:

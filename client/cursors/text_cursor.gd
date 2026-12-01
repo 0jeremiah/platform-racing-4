@@ -60,15 +60,16 @@ func on_mouse_down():
 	if active and cursor_parent.editor_menu.can_edit and cursor_parent.editor_menu.can_edit:
 		var layer: ArtLayer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
 		var texts: Node2D = layer.texts
-		var camera: Camera2D = get_viewport().get_camera_2d()
-		var mouse_position = texts.get_local_mouse_position() + (camera.get_screen_center_position() * layer.get_layer_scale()) - (camera.get_screen_center_position() * layer.get_layer_scale())
-		if layer.get_text_at_position(mouse_position) != null:
-				var selected_text = layer.get_text_at_position(mouse_position)
+		var viewport_mouse_position = get_viewport().get_mouse_position()
+		var viewport_position = Vector2(0.0, 0.0) if get_viewport().get_parent() is not SubViewportContainer else get_viewport().get_parent().position
+		var mouse_position = texts.get_local_mouse_position()
+		if layer.get_text_at_position(viewport_mouse_position) != null:
+				var selected_text = layer.get_text_at_position(viewport_mouse_position)
 				var object_box = get_parent().editor_menu.current_editor.object_box
 				var spawn_position = selected_text.position
 				if object_box:
 					object_box.set_object_info({"delete": true, "resize": true, "options": false, "text": true},
-					{"type": "text", "node": selected_text, "position": spawn_position,
+					{"type": "text", "node": selected_text, "position": viewport_position + spawn_position,
 					"rotation": selected_text.text_rotation, "offset": Vector2(0, 0),
 					"size": selected_text.text_box.size, "scale": selected_text.text_scale,
 					"text": selected_text.text_string, "info": str(layer.name)}, {"font": text_font})

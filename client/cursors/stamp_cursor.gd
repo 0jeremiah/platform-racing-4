@@ -55,8 +55,9 @@ func on_mouse_down():
 				location = layer.lines
 			else:
 				location = layer.stamps
-			var camera: Camera2D = get_viewport().get_camera_2d()
-			var mouse_position = (location.get_local_mouse_position() + (camera.get_screen_center_position() * layer.get_layer_scale()) - (camera.get_screen_center_position() * layer.get_layer_scale())) + layer.anchor
+			var viewport_mouse_position = get_viewport().get_mouse_position()
+			var viewport_position = Vector2(0.0, 0.0) if get_viewport().get_parent() is not SubViewportContainer else get_viewport().get_parent().position
+			var mouse_position = location.get_local_mouse_position() + layer.anchor
 			if mode == "stamp":
 				emit_signal("editor_event", {
 					"type": EditorEvents.ADD_LINE,
@@ -73,11 +74,11 @@ func on_mouse_down():
 					},
 					"rotation": stamp_rotation
 				})
-			elif mode == "sticker" and layer.get_stamp_at_position(mouse_position) != null:
-				var selected_stamp = layer.get_stamp_at_position(mouse_position)
+			elif mode == "sticker" and layer.get_stamp_at_position(viewport_mouse_position) != null:
+				var selected_stamp = layer.get_stamp_at_position(viewport_mouse_position)
 				if "object_box" in cursor_parent.editor_menu.current_editor:
 					var object_box = cursor_parent.editor_menu.current_editor.object_box
-					var spawn_position = location.to_local(selected_stamp.position)
+					var spawn_position = viewport_position + selected_stamp.position
 					object_box.set_object_info({"delete": true, "resize": true, "options": true, "text": false},
 					{"type": "stamp", "node": selected_stamp, "position": spawn_position,
 					"rotation": selected_stamp.rotation_degrees, "offset": selected_stamp.offset,
