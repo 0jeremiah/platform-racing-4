@@ -46,6 +46,9 @@ func _on_editor_event(event: Dictionary) -> void:
 			_set_tile(event, coords, coords_key)
 
 	if event.type == EditorEvents.ADD_LINE:
+		#var draw_shader: Shader = preload("res://engine/drawshader.gdshader")
+		#var erase_shader: Shader = preload("res://engine/eraseshader.gdshader")
+		#var line_holder = CanvasGroup.new()
 		var lines: Node2D = current_layers.art_layers.get_node(event.layer_name).lines
 		if event.has("line_type") and event.line_type == "stamp":
 			var stamp_scene: PackedScene = preload("res://engine/stamp/stamp.tscn")
@@ -56,10 +59,14 @@ func _on_editor_event(event: Dictionary) -> void:
 				"scale": event.scale,
 				"rotation": event.rotation
 			}
+			#lines.add_child(line_holder)
+			#line_holder.add_child(stamp)
 			lines.add_child(stamp)
 			stamp.set_stamp_properties(stamp_dictionary)
 		else:
 			var line = Line2D.new()
+			#lines.add_child(line_holder)
+			#line_holder.add_child(line)
 			lines.add_child(line)
 			line.end_cap_mode = Line2D.LINE_CAP_ROUND
 			line.begin_cap_mode = Line2D.LINE_CAP_ROUND
@@ -85,18 +92,24 @@ func _on_editor_event(event: Dictionary) -> void:
 			# Set line color, width, and material if provided in the event
 			if event.has("color"):
 				if event.color is Color:
-					line.default_color = event.color
+					#line_holder.self_modulate.a = event.color.a
+					line.default_color = Color(event.color.r, event.color.g, event.color.b, event.color.a)
 				else:
-					line.default_color = Color(event.color)
+					var line_color = Color(event.color)
+					#line_holder.self_modulate.a = line_color.a
+					line.default_color = Color(line_color.r, line_color.g, line_color.b, line_color.a)
 			if event.has("width"):
 				line.width = event.width
 			if event.has("thickness"):
 				line.width = event.thickness
+			#line_holder.material = ShaderMaterial.new()
 			line.material = CanvasItemMaterial.new()
 			if event.has("mode") and event.mode == "erase":
+				#line_holder.material.shader = erase_shader
 				line.material.blend_mode = CanvasItemMaterial.BLEND_MODE_SUB
 			else:
-				line.material.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+				#line_holder.material.shader = draw_shader
+				line.material.blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
 
 	if event.type == EditorEvents.ADD_MAP_LAYER:
 		var layer = current_layers.add_map_layer(event.name)
@@ -134,21 +147,21 @@ func _on_editor_event(event: Dictionary) -> void:
 	
 	if event.type == EditorEvents.SET_STAMP_POSITION:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
-		var stamp = layer.stamps.get_node(event.stamp_name)
+		var stamp = layer.stamps.get_node(event.stamp_name).get_child(0)
 		stamp.set_stamp_position(Vector2(event.position.x, event.position.y))
 	
 	if event.type == EditorEvents.SET_STAMP_SCALE:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
-		var stamp = layer.stamps.get_node(event.stamp_name)
+		var stamp = layer.stamps.get_node(event.stamp_name).get_child(0)
 		stamp.set_stamp_scale(Vector2(event.scale.x, event.scale.y))
 	
 	if event.type == EditorEvents.SET_STAMP_ROTATION:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
-		var stamp = layer.stamps.get_node(event.stamp_name)
+		var stamp = layer.stamps.get_node(event.stamp_name).get_child(0)
 		stamp.set_stamp_rotation(event.rotation)
 	
 	if event.type == EditorEvents.DELETE_STAMP:
-		var layer = current_layers.art_layers.get_node(event.layer_name)
+		var layer = current_layers.art_layers.get_node(event.layer_name).get_child(0)
 		layer.delete_stamp(event.stamp_name)
 	
 	if event.type == EditorEvents.RENAME_MAP_LAYER:

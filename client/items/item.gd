@@ -93,3 +93,9 @@ func remove_item() -> void:
 		item = null
 		item_id = 0
 		force = Vector2.ZERO
+
+
+func determine_item_position_relative_to_character(item_position: Vector2) -> Vector2:
+	if character:
+		return character.position + Vector2(character.item_manager.position.x * character.movement.facing, character.item_manager.position.y).rotated(character.rotation) + Vector2(item_position.x * character.movement.facing, item_position.y).rotated(character.rotation)
+	return item_position

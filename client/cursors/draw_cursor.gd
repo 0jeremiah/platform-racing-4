@@ -80,18 +80,25 @@ func on_mouse_down():
 			var layer: ArtLayer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
 			var lines: Node2D = layer.lines
 			var mouse_position = lines.get_local_mouse_position() + layer.anchor
+			#var draw_shader: Shader = preload("res://engine/drawshader.gdshader")
+			#var erase_shader: Shader = preload("res://engine/eraseshader.gdshader")
+			#var line_holder = CanvasGroup.new()
 			current_line = Line2D.new()
+			#lines.add_child(line_holder)
+			#line_holder.add_child(current_line)
 			lines.add_child(current_line)
-			current_line.material = CanvasItemMaterial.new()
+			#line_holder.material = ShaderMaterial.new()
 			current_line.end_cap_mode = Line2D.LINE_CAP_ROUND
 			current_line.begin_cap_mode = Line2D.LINE_CAP_ROUND
 			current_line.position = mouse_position.round()
 			if mode == "erase":
-				current_line.material.blend_mode = CanvasItemMaterial.BLEND_MODE_SUB
-				current_line.default_color = Color(0.0, 0.0, 0.0, erase_alpha)
+				#line_holder.material.shader = erase_shader
+				#line_holder.self_modulate.a = erase_alpha
+				current_line.default_color = Color(1.0, 1.0, 1.0, erase_alpha)
 				current_line.width = erase_size * size_multiplier
 			else:
-				current_line.material.blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
+				#line_holder.material.shader = draw_shader
+				#line_holder.self_modulate.a = draw_alpha
 				current_line.default_color = Color(draw_color.r, draw_color.g, draw_color.b, draw_alpha)
 				current_line.width = draw_size * size_multiplier
 			current_line.add_point(Vector2i(0, 0))
@@ -131,10 +138,11 @@ func on_mouse_up():
 				},
 				"points": point_dicts,
 				"width": current_line.width,
-				"color": current_line.default_color.to_html(true), # Include alpha in hex format (e.g. FFFFFFFF)
+				"color": Color(1.0, 1.0, 1.0, erase_alpha).to_html(true) if mode == "erase" else Color(draw_color.r, draw_color.g, draw_color.b, draw_alpha).to_html(true), # Include alpha in hex format (e.g. FFFFFFFF)
 				"mode": mode
 			})
 			# Remove the temporary line
+			#current_line.get_parent().queue_free()
 			current_line.queue_free()
 
 

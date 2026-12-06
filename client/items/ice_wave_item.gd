@@ -50,9 +50,9 @@ func shoot(_character: Character):
 	for current_ice_wave in ice_wave_amount:
 		angle += angle_increment
 		var ice_wave_projectile = wave.instantiate()
-		ice_wave_projectile.global_position = global_position
-		ice_wave_projectile.rotation_degrees = angle
-		ice_wave_projectile.set_projectile(ice_wave_projectile, GameConfig.get_value("items-effects", "ice_wave_lifetime"), Vector2(GameConfig.get_value("items-effects", "ice_wave_speed"), 0.0).rotated(ice_wave_projectile.rotation), _character.movement.facing == -1, _character)
+		ice_wave_projectile.position = _character.item_manager.determine_item_position_relative_to_character(position)
+		ice_wave_projectile.rotation = _character.rotation + deg_to_rad(angle)
+		ice_wave_projectile.set_projectile(ice_wave_projectile, GameConfig.get_value("items-effects", "ice_wave_lifetime"), Vector2(GameConfig.get_value("items-effects", "ice_wave_speed"), 0.0), _character.movement.facing == -1, _character)
 		spawn.add_child(ice_wave_projectile)
 	Jukebox.play_sound("icewave")
 

@@ -561,12 +561,13 @@ func convert_pr2_art_to_pr4(pr2_drawbg_string: String, pr2_objbg_string: String,
 
 
 func convert_pr2_level_to_pr4(pr2_level_data: Dictionary, pr2_level_data_array: Array) -> Dictionary:
+	var bg_color = get_color(int(pr2_level_data_array[0])).to_html(false)
 	var converted_map_layers = []
 	var converted_art_layers = []
 	converted_map_layers.append(convert_pr2_blocks_to_pr4(pr2_level_data_array[1]))
-	converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[5], pr2_level_data_array[2], 10.0, 8, "Art 1"))
+	converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[7], pr2_level_data_array[4], 2.5, 8, "Art 3"))
 	converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[6], pr2_level_data_array[3], 5.0, 9, "Art 2"))
-	converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[7], pr2_level_data_array[4], 2.5, 10, "Art 3"))
+	converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[5], pr2_level_data_array[2], 10.0, 10, "Art 1"))
 	if pr2_level_data_array.get(9) != null:
 		converted_art_layers.append(convert_pr2_art_to_pr4(pr2_level_data_array[11], pr2_level_data_array[9], 10.0, 11, "Art 0"))
 	if pr2_level_data_array.get(10) != null:
@@ -578,7 +579,7 @@ func convert_pr2_level_to_pr4(pr2_level_data: Dictionary, pr2_level_data_array: 
 		"art_layers": converted_art_layers,
 		"properties": {
 			"background": "blank" if pr2_level_data_array[8] == null or pr2_level_data_array[8] in ["-1", "Square", ""] or int(pr2_level_data_array[8]) not in pr2_objects else pr2_objects[int(pr2_level_data_array[8])].compat_id,
-			"fadeColor": get_color(int(pr2_level_data_array[0])).to_html(false),
+			"fadeColor": bg_color,
 			"music": get_music(pr2_level_data.get("music", "random")),
 			"level_type": pr2_level_data.get("gameMode", "race"),
 			"time": int(pr2_level_data.get("max_time", "120")),

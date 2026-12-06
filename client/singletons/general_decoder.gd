@@ -29,13 +29,7 @@ func decode_lines(layer_name: String, objects: Array) -> void:
 				line_color = Color(object.color[0], object.color[1], object.color[2], object.color[3]).to_html(true)
 
 			# changes line blend mode
-			var line_mode = "draw"
-			var line_material = CanvasItemMaterial.new()
-			if object.has("mode") and object.mode == "erase":
-				line_material.blend_mode = CanvasItemMaterial.BLEND_MODE_SUB
-				line_mode = "erase"
-			else:
-				line_material.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+			var line_mode = object.get("mode", "draw")
 		
 			emit_signal("editor_event", {
 				"type": EditorEvents.ADD_LINE,

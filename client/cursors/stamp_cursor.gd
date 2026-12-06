@@ -55,8 +55,8 @@ func on_mouse_down():
 				location = layer.lines
 			else:
 				location = layer.stamps
-			var viewport_mouse_position = get_viewport().get_mouse_position()
-			var viewport_position = Vector2(0.0, 0.0) if get_viewport().get_parent() is not SubViewportContainer else get_viewport().get_parent().position
+			var viewport_mouse_position = layer.get_viewport().get_mouse_position()
+			var viewport_position = Vector2(0.0, 0.0) if layer.get_viewport().get_parent() is not SubViewportContainer else layer.get_viewport().get_parent().position
 			var mouse_position = location.get_local_mouse_position() + layer.anchor
 			if mode == "stamp":
 				emit_signal("editor_event", {

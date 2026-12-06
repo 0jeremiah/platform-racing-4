@@ -6,6 +6,7 @@ signal object_resized
 signal object_text_edited
 signal object_options_changed
 
+@onready var localizer = $Localizer
 @onready var gui_touchbox = $GUITouchbox # is here so cursor touches gui and doesn't act weird.
 @onready var scaler = $Scaler
 @onready var positioner = $Scaler/Positioner
@@ -79,19 +80,10 @@ func _physics_process(_delta: float) -> void:
 			layer_rotation = current_layer.art_rotation
 			layer_pivot = current_layer.anchor
 			layer_offset_transform_position = current_layer.offset_transform_position
-	#offset_transform_position = layer_offset_transform_position
-	#offset_transform_scale = Vector2(layer_scale, layer_scale)
-	#offset_transform_rotation = layer_rotation
-	#offset_transform_pivot = layer_pivot
 	var camera = get_viewport().get_camera_2d()
 	if camera:
 		gui_touchbox.size = get_viewport().get_visible_rect().size / camera.zoom
 		gui_touchbox.global_position = camera.get_screen_center_position() - ((get_viewport().get_visible_rect().size / 2) / camera.zoom)
-		#var screen_center_position = camera.get_screen_center_position()
-		#var safe_depth_x = 0.0 if screen_center_position.x == 0.0 else (screen_center_position.x * layer_depth) / screen_center_position.x
-		#var safe_depth_y = 0.0 if screen_center_position.y == 0.0 else (screen_center_position.y * layer_depth) / screen_center_position.y
-		#var safe_depth_position = Vector2(screen_center_position.x - (screen_center_position.x * safe_depth_x), screen_center_position.y - (screen_center_position.y * safe_depth_y))
-		#offset_transform_position = safe_depth_position
 	gui_touchbox.visible = false
 	if object_info.type != "block" and (mode == "move" or mode == "resize"):
 		gui_touchbox.visible = true
@@ -119,7 +111,7 @@ func _physics_process(_delta: float) -> void:
 		elif mode == "move" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			var safe_camera_zoom_x = 0.5 if camera == null or camera.zoom.x == 0.0 else camera.zoom.x
 			var safe_camera_zoom_y = 0.5 if camera == null or camera.zoom.y == 0.0 else camera.zoom.y
-			var viewport_position = Vector2(0.0, 0.0) if get_viewport() == null or get_viewport().get_camera_2d() == null else get_viewport().get_mouse_position() / Vector2(safe_camera_zoom_x, safe_camera_zoom_y)
+			var viewport_position = Vector2(0.0, 0.0) if current_layer == null or current_layer.get_viewport() == null else current_layer.get_viewport().get_mouse_position() / Vector2(safe_camera_zoom_x, safe_camera_zoom_y)
 			var safe_scale_x = 1.0 if scaler.scale.x == 0.0 else scaler.scale.x
 			var safe_scale_y = 1.0 if scaler.scale.y == 0.0 else scaler.scale.y
 			var position_x: float = viewport_position.x - old_mouse_position.x
@@ -281,7 +273,8 @@ func move_object() -> void:
 		var camera = null if get_viewport() == null or get_viewport().get_camera_2d() == null else get_viewport().get_camera_2d()
 		var safe_camera_zoom_x = 0.5 if camera == null or camera.zoom.x == 0.0 else camera.zoom.x
 		var safe_camera_zoom_y = 0.5 if camera == null or camera.zoom.y == 0.0 else camera.zoom.y
-		var viewport_position = Vector2(0.0, 0.0) if get_viewport() == null or get_viewport().get_camera_2d() == null else get_viewport().get_mouse_position() / Vector2(safe_camera_zoom_x, safe_camera_zoom_y)
+		print(current_layer.get_viewport().get_mouse_position())
+		var viewport_position = Vector2(0.0, 0.0) if current_layer == null or current_layer.get_viewport() == null else current_layer.get_viewport().get_mouse_position() / Vector2(safe_camera_zoom_x, safe_camera_zoom_y)
 		old_position = object_info.position
 		old_mouse_position = viewport_position
 		select_rect.visible = false
@@ -359,13 +352,15 @@ func update_object_box():
 	select_rect.visible = true
 	buttons.visible = true
 	scaler.scale = Vector2(layer_scale, layer_scale)
-	var safe_layer_depth = 1.0 if layer_depth == 0.0 else layer_depth
 	var calculated_position = Vector2(object_info.position.x + (object_info.offset.x * object_info.scale.x), object_info.position.y + (object_info.offset.y * object_info.scale.y))
+	var viewport_postition = Vector2(0.0, 0.0) if get_viewport() == null else Vector2(get_viewport().get_visible_rect().position)
+	var layer_viewport_global_position = Vector2(0.0, 0.0) if current_layer == null or current_layer.get_viewport() == null or current_layer.get_viewport().get_parent() is not SubViewportContainer else current_layer.get_viewport().get_parent().global_position
 	var screen_center_position = Vector2(0.0, 0.0) if get_viewport() == null or get_viewport().get_camera_2d() == null else get_viewport().get_camera_2d().get_screen_center_position()
 	var safe_depth_x = 0.0 if screen_center_position.x == 0.0 else (screen_center_position.x * layer_depth) / screen_center_position.x
 	var safe_depth_y = 0.0 if screen_center_position.y == 0.0 else (screen_center_position.y * layer_depth) / screen_center_position.y
 	var safe_depth_position = Vector2(screen_center_position.x - (screen_center_position.x * safe_depth_x), screen_center_position.y - (screen_center_position.y * safe_depth_y))
-	positioner.position = (calculated_position + ((calculated_position - (calculated_position - safe_depth_position)) / scaler.scale))# + (safe_depth_position * scaler.scale)
+	var test = localizer.to_local(viewport_postition + layer_viewport_global_position)
+	positioner.position = (calculated_position + ((calculated_position - (calculated_position - safe_depth_position)) / scaler.scale))
 	move_button.position = Vector2.ZERO
 	positioner.rotation_degrees = object_info.rotation
 	buttons.rotation_degrees = object_info.rotation

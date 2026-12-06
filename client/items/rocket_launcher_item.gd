@@ -29,10 +29,7 @@ func activate_item(_character: Character):
 		animation_timer.start(animations.get_current_animation_length())
 		_character.item_manager.reload_timer = GameConfig.get_value("items-uses", "reload_rocket_launcher")
 		launch(_character)
-		if _character.movement.facing > 0:
-			_character.movement.current_velocity.x -= 2500
-		else:
-			_character.movement.current_velocity.x += 2500
+		_character.movement.current_velocity += Vector2(2500.0 * _character.movement.facing, 0.0).rotated(_character.rotation)
 		_character.item_manager.uses -= 1
 
 
@@ -40,7 +37,8 @@ func launch(_character: Character):
 	var layer = Game.get_target_map_layer_node()
 	var spawn = layer.projectiles
 	var missle = rocket.instantiate()
-	missle.global_position = global_position
+	missle.position = _character.item_manager.determine_item_position_relative_to_character(position)
+	missle.rotation = _character.rotation
 	missle.set_projectile(missle, GameConfig.get_value("items-effects", "rocket_lifetime"), Vector2(GameConfig.get_value("items-effects", "rocket_speed"), 0.0), _character.movement.facing == -1, _character)
 	spawn.add_child(missle)
 	Jukebox.play_sound("misslelauncher")

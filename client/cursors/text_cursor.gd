@@ -60,8 +60,8 @@ func on_mouse_down():
 	if active and cursor_parent.editor_menu.can_edit and cursor_parent.editor_menu.can_edit:
 		var layer: ArtLayer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
 		var texts: Node2D = layer.texts
-		var viewport_mouse_position = get_viewport().get_mouse_position()
-		var viewport_position = Vector2(0.0, 0.0) if get_viewport().get_parent() is not SubViewportContainer else get_viewport().get_parent().position
+		var viewport_mouse_position = layer.get_viewport().get_mouse_position()
+		var viewport_position = Vector2(0.0, 0.0) if layer.get_viewport().get_parent() is not SubViewportContainer else layer.get_viewport().get_parent().position
 		var mouse_position = texts.get_local_mouse_position()
 		if layer.get_text_at_position(viewport_mouse_position) != null:
 				var selected_text = layer.get_text_at_position(viewport_mouse_position)

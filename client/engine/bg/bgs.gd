@@ -37,6 +37,7 @@ static func set_dots(sprite: Sprite2D):
 		sprite.texture = bg_dictionary["pr2_dots"].texture
 		sprite.set_region_enabled(false)
 		var dots = pr2_dots_node.instantiate()
+		dots.name = "Dots"
 		sprite.add_child(dots)
 
 
@@ -45,8 +46,11 @@ static func get_bg(sprite: Sprite2D, p_id: String, fade_color: String) -> void:
 	if p_id in bg_failsafe_dictionary:
 		background_id = bg_failsafe_dictionary[p_id].compat_id
 	# deletes the dots if id isn't dots so we don't keep making more dots
-	if (background_id != "dots" or background_id != "pr2_dots") and sprite.has_node("Dots"):
-		sprite.get_node("Dots").queue_free()
+	#for child in sprite.get_children():
+		#child.queue_free()
+	var dots = sprite.get_node_or_null("Dots")
+	if dots:
+		dots.free()
 	# sets backgrounds accordingly
 	# the ids without the "pr2_" prefixes are failsafes for old levels.
 	if background_id in bg_dictionary:
@@ -61,8 +65,12 @@ static func get_bg(sprite: Sprite2D, p_id: String, fade_color: String) -> void:
 		if background_id == "blank":
 			sprite.modulate = Color(fade_color)
 		elif "color_transform" in bg_dictionary[background_id]:
+			var color_rect = ColorRect.new()
+			color_rect.size = Vector2(550.0, 400.0)
+			color_rect.color = Color(bg_dictionary[background_id].color_transform)
+			color_rect.self_modulate.a = 0.5
 			var color_transform = get_bg_color(Color(bg_dictionary[background_id].color_transform))
-			sprite.modulate = Color(1.0, 1.0, 1.0, 1.0).blend(color_transform)
+			sprite.modulate = Color(1.0, 1.0, 1.0, 1.0).lerp(color_transform, 0.5)
 		else:
 			sprite.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	else:
@@ -91,7 +99,7 @@ static func get_bg_no_dots(sprite: Sprite2D, p_id: String, fade_color: String) -
 
 
 static func get_bg_color(color_transform: Color) -> Color:
-	var calculated_r = clamp((1.0 * 0.9) + (color_transform.r * 0.9), 0.0, 1.0)
-	var calculated_g = clamp((1.0 * 0.9) + (color_transform.g * 0.9), 0.0, 1.0)
-	var calculated_b = clamp((1.0 * 0.9) + (color_transform.b * 0.9), 0.0, 1.0)
+	var calculated_r = clamp((1.0 * 0.9) + (color_transform.r * 0.1), 0.0, 1.0)
+	var calculated_g = clamp((1.0 * 0.9) + (color_transform.g * 0.1), 0.0, 1.0)
+	var calculated_b = clamp((1.0 * 0.9) + (color_transform.b * 0.1), 0.0, 1.0)
 	return Color(calculated_r, calculated_g, calculated_b)

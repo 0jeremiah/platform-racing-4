@@ -367,7 +367,7 @@ func safety(body: PhysicsBody2D, _tile_map_layer: ConfigurableTileMapLayer, _coo
 
 # Shatters the block
 func shatter(_node: Node2D, tile_map_layer: ConfigurableTileMapLayer, coords: Vector2i, _params: Dictionary, _normal: Vector2 = Vector2.ZERO):
-	TileEffects.shatter(tile_map_layer, coords, 10)
+	TileEffects.shatter(tile_map_layer, coords, 10, true)
 	Jukebox.play_sound("shatterblock")
 
 

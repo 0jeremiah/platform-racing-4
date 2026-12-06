@@ -7,6 +7,7 @@ var mega_texts_size = 1000
 func encode_lines(node: Node2D) -> Array:
 	var lines = []
 	for child in node.get_children():
+		#if child is CanvasGroup and child.get_child(0) is Line2D:
 		if child is Line2D:
 			var pointObjects = []
 			for point in child.points:
@@ -24,6 +25,7 @@ func encode_lines(node: Node2D) -> Array:
 				"mode": line_mode
 			}
 			lines.push_back(lineData)
+		#elif child is CanvasGroup and child.get_child(0) is Sprite2D:
 		elif child is Sprite2D:
 			var stampData = {
 				"line_type": "stamp",
@@ -69,6 +71,7 @@ func new_encode_lines(node: Node2D) -> String:
 	var save_string = ""
 	var lines_array: Array = []
 	for child in node.get_children():
+		#if child.get_child(0) is Line2D or child.get_child(0) is Sprite2D:
 		if child is Line2D or child is Sprite2D:
 			lines_array.append(child.get_index())
 	var array_counter = 0
@@ -83,6 +86,7 @@ func new_encode_lines(node: Node2D) -> String:
 		var lines = []
 		for line in compat_line:
 			var line_node = node.get_child(line)
+			#if line_node is CanvasGroup and line_node.get_child(0) is Line2D:
 			if line_node is Line2D:
 				var pointObjects = []
 				for point in line_node.points:
@@ -100,6 +104,7 @@ func new_encode_lines(node: Node2D) -> String:
 					"mode": line_mode
 				}
 				lines.push_back(lineData)
+			#elif line_node is CanvasGroup and line_node.get_child(0) is Sprite2D:
 			elif line_node is Sprite2D:
 				var stampData = {
 					"line_type": "stamp",

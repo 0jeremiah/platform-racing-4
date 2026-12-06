@@ -23,6 +23,9 @@ offset_transform_visual_only = false
 focus_mode = 1
 script = ExtResource("1_ky0a1")
 
+[node name="Localizer" type="Node2D" parent="." unique_id=915954578]
+visible = false
+
 [node name="GUITouchbox" type="Control" parent="." unique_id=1597934404]
 anchors_preset = 0
 offset_right = 3.0

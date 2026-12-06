@@ -86,10 +86,10 @@ func get_mouse_to_tilemap_coords() -> Vector2:
 	if level_layers:
 		var layer: MapLayer = level_layers.map_layers.get_node(level_layers.get_target_map_layer())
 		var tile_map_layer = layer.tile_map_layer
-		var camera: Camera2D = get_viewport().get_camera_2d()
+		var camera: Camera2D = layer.get_viewport().get_camera_2d()
 
 		# Get screen position of mouse
-		var viewport_mouse_pos = get_viewport().get_mouse_position()
+		var viewport_mouse_pos = layer.get_viewport().get_mouse_position()
 
 		# Convert to world position taking into account camera position, zoom, and layer scale
 		var world_pos = tile_map_layer.to_local(((viewport_mouse_pos - (get_viewport_rect().size / 2)) / camera.zoom) + camera.get_screen_center_position())

@@ -116,7 +116,7 @@ func interact_with_solid_tiles(character: Character, lighting: LightbreakControl
 	
 	# Blow up tiles when sun lightbreaking
 	if lighting.direction.length() > 0 and lighting.fire_power > 0:
-		TileEffects.shatter(parent, coords, 10)
+		TileEffects.shatter(parent, coords, 10, false)
 		lighting.fire_power -= 1
 		return false
 	else:

@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://vfrsr603atqt" path="res://item_effects/sword_slash.png" id="1_x0oo0"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pd6uj"]
-size = Vector2(74, 174)
+size = Vector2(124.8, 89.6)
 
 [sub_resource type="Animation" id="Animation_eoqyn"]
 length = 0.001
@@ -59,26 +59,14 @@ tracks/3/keys = {
 tracks/4/type = "value"
 tracks/4/imported = false
 tracks/4/enabled = true
-tracks/4/path = NodePath("SwordArea/SwordHitbox:position")
+tracks/4/path = NodePath("SwordArea:position")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(37, -5)]
-}
-tracks/5/type = "value"
-tracks/5/imported = false
-tracks/5/enabled = true
-tracks/5/path = NodePath("SwordArea/SwordHitbox:scale")
-tracks/5/interp = 1
-tracks/5/loop_wrap = true
-tracks/5/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector2(1, 1)]
+"values": [Vector2(62.4, 0)]
 }
 
 [sub_resource type="Animation" id="Animation_ayhc7"]
@@ -136,26 +124,14 @@ tracks/3/keys = {
 tracks/4/type = "value"
 tracks/4/imported = false
 tracks/4/enabled = true
-tracks/4/path = NodePath("SwordArea/SwordHitbox:position")
+tracks/4/path = NodePath("SwordArea:position")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.2),
 "transitions": PackedFloat32Array(0.5, 1),
 "update": 0,
-"values": [Vector2(37, -5), Vector2(65, -5)]
-}
-tracks/5/type = "value"
-tracks/5/imported = false
-tracks/5/enabled = true
-tracks/5/path = NodePath("SwordArea/SwordHitbox:scale")
-tracks/5/interp = 1
-tracks/5/loop_wrap = true
-tracks/5/keys = {
-"times": PackedFloat32Array(0, 0.2),
-"transitions": PackedFloat32Array(0.5, 1),
-"update": 0,
-"values": [Vector2(1, 1), Vector2(1.413, 1.413)]
+"values": [Vector2(62.4, 0), Vector2(90.4, 0)]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_oul1n"]
@@ -167,14 +143,10 @@ _data = {
 [node name="SwordSlash" type="CharacterBody2D" unique_id=518383939]
 script = ExtResource("1_hgxgu")
 
-[node name="SwordHitbox" type="CollisionShape2D" parent="." unique_id=1947025873]
-position = Vector2(37, -5)
-shape = SubResource("RectangleShape2D_pd6uj")
-
 [node name="SwordArea" type="Area2D" parent="." unique_id=949341237]
+position = Vector2(62.4, 0)
 
 [node name="SwordHitbox" type="CollisionShape2D" parent="SwordArea" unique_id=972175300]
-position = Vector2(37, -5)
 shape = SubResource("RectangleShape2D_pd6uj")
 
 [node name="SwordSlash" type="Sprite2D" parent="." unique_id=560225085]
