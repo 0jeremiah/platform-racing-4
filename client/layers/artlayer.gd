@@ -17,6 +17,7 @@ var layer_name: String = ""
 var layer_z_index: int = 10
 var block_effect_settings = {}
 var main_camera = null
+var current_layers = null
 
 
 func _ready() -> void:
@@ -33,12 +34,14 @@ func _process(_delta):
 	if viewport != null and viewport_parent is SubViewportContainer:
 		main_camera = viewport_parent.get_parent().get_viewport().get_camera_2d()
 		if main_camera:
+			var art_layers_position = -viewport.get_parent().global_position if current_layers == null or "art_layers_position" not in current_layers else current_layers.art_layers_position
+			var art_layers_scale = main_camera.zoom if current_layers == null or "art_layers_scale" not in current_layers else current_layers.art_layers_scale
 			var screen_center_position = main_camera.get_screen_center_position()
 			var safe_depth_x = 0.0 if screen_center_position.x == 0.0 else (screen_center_position.x * get_layer_depth()) / screen_center_position.x
 			var safe_depth_y = 0.0 if screen_center_position.y == 0.0 else (screen_center_position.y * get_layer_depth()) / screen_center_position.y
 			var safe_depth_position = Vector2(screen_center_position.x - (screen_center_position.x * safe_depth_x), screen_center_position.y - (screen_center_position.y * safe_depth_y))
-			offset_transform_position = ((-viewport.get_parent().global_position + safe_depth_position) * main_camera.zoom)
-			offset_transform_scale = Vector2(get_layer_scale(), get_layer_scale()) * main_camera.zoom
+			offset_transform_position = ((-art_layers_position + safe_depth_position) * main_camera.zoom)
+			offset_transform_scale = Vector2(get_layer_scale(), get_layer_scale()) * art_layers_scale
 
 
 func set_z_axis(p_z_axis: float) -> void:
@@ -59,7 +62,9 @@ func get_layer_depth() -> float:
 
 func set_art_anchor(p_anchor: Vector2) -> void:
 	anchor = p_anchor
-	offset_transform_pivot = anchor
+	lines_container.pivot_offset = anchor
+	stamps_container.pivot_offset = anchor
+	texts_container.pivot_offset = anchor
 
 
 func set_art_rotation(new_rotation: int) -> void:

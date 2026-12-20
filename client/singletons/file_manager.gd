@@ -5,9 +5,10 @@ var save_dir: String = "user://editor"
 var level_folder_dir: String = "/levels"
 var block_folder_dir: String = "/blocks"
 var current_level_folder: String = "level1"
-var current_level_name: String = "first"
+var current_level_name: String = ""
 var current_level_description: String = ""
-var current_block_name: String = "first"
+var current_block_folder: String = "block1"
+var current_block_name: String = ""
 var current_block_description: String = ""
 
 

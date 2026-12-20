@@ -188,7 +188,7 @@ tooltip_text = "Resize the object to your desired size."
 focus_mode = 1
 flat = true
 
-[node name="OptionsButton" type="Control" parent="Buttons" unique_id=1514450743]
+[node name="SettingsButton" type="Control" parent="Buttons" unique_id=1514450743]
 anchors_preset = 0
 offset_left = 52.0
 offset_top = -12.0
@@ -196,14 +196,14 @@ offset_right = 76.0
 offset_bottom = 12.0
 pivot_offset = Vector2(12, 12)
 
-[node name="LargeColorRect" type="ColorRect" parent="Buttons/OptionsButton" unique_id=848723713]
+[node name="LargeColorRect" type="ColorRect" parent="Buttons/SettingsButton" unique_id=848723713]
 layout_mode = 0
 offset_right = 24.0
 offset_bottom = 24.0
 pivot_offset = Vector2(12, 12)
 color = Color(0.49747366, 0.49747366, 0.49747366, 1)
 
-[node name="SmallColorRect" type="ColorRect" parent="Buttons/OptionsButton" unique_id=748815224]
+[node name="SmallColorRect" type="ColorRect" parent="Buttons/SettingsButton" unique_id=748815224]
 layout_mode = 0
 offset_left = 1.0
 offset_top = 1.0
@@ -211,7 +211,7 @@ offset_right = 23.0
 offset_bottom = 23.0
 pivot_offset = Vector2(12, 12)
 
-[node name="SmallTexture" type="TextureRect" parent="Buttons/OptionsButton" unique_id=1444626323]
+[node name="SmallTexture" type="TextureRect" parent="Buttons/SettingsButton" unique_id=1444626323]
 self_modulate = Color(1, 0.5411765, 0.12941177, 1)
 layout_mode = 0
 offset_right = 24.0
@@ -220,7 +220,7 @@ texture = ExtResource("6_r88si")
 expand_mode = 1
 stretch_mode = 3
 
-[node name="LargeTexture" type="TextureRect" parent="Buttons/OptionsButton" unique_id=395363355]
+[node name="LargeTexture" type="TextureRect" parent="Buttons/SettingsButton" unique_id=395363355]
 visible = false
 self_modulate = Color(1, 0.5411765, 0.12941177, 1)
 layout_mode = 0
@@ -230,7 +230,7 @@ texture = ExtResource("8_dhujf")
 expand_mode = 1
 stretch_mode = 3
 
-[node name="Button" type="Button" parent="Buttons/OptionsButton" unique_id=1412576552]
+[node name="Button" type="Button" parent="Buttons/SettingsButton" unique_id=1412576552]
 layout_mode = 0
 offset_right = 24.0
 offset_bottom = 24.0

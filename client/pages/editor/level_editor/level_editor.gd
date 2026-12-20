@@ -26,24 +26,8 @@ static var level_editor: Node
 var default_level: Dictionary = {
 	"title": "first",
 	"comment": "",
-	"map_layers": [{
-		"name": "Layer 1",
-		"chunks": [],
-		"tile_map_rotation": 0.0,
-		"z_axis": 10,
-		"anchor": {"x": 0.0, "y": 0.0}
-	}],
-	"art_layers": [{
-		"name": "Layer 1",
-		"lines": [],
-		"stamps": [],
-		"texts": [],
-		"rotation": 0.0,
-		"z_axis": 10,
-		"depth": 10,
-		"alpha": 100,
-		"anchor": {"x": 0.0, "y": 0.0}
-	}],
+	"map_layers": [],
+	"art_layers": [],
 	"properties": {
 		"background_id": "pr2_field",
 		"fade_color": "FFFFFF",
@@ -115,6 +99,7 @@ func _ready():
 
 
 func _load_level(level_data: Dictionary):
+	level_manager.clear()
 	editor_menu.disable_editing()
 	editor_camera.position = Vector2(0.0, 0.0)
 	level_manager.decode_level(level_data)
@@ -184,16 +169,15 @@ func _on_level_load(level_folder = current_level_folder, level_name = "", level_
 	FileManager.set_current_level_folder(level_folder)
 	FileManager.set_current_level_name(level_name)
 	FileManager.set_current_level_description(level_description)
-	
+	level_manager.clear()
 	var selected_level = default_level
 	if (level_folder != ""):
-		selected_level = FileManager.load_level_from_folder(level_folder)
-	
-	level_manager.clear()
+		var loaded_level = FileManager.load_level_from_folder(level_folder)
+		if loaded_level != "":
+			selected_level = loaded_level
 	LevelEditor.current_level = selected_level
 	await get_tree().create_timer(0.1).timeout
 	_load_level(selected_level)
-	editor_menu.enable_editing()
 
 
 func _on_request_editor_load():

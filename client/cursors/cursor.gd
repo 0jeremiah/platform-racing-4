@@ -54,7 +54,7 @@ func init(_editor_menu, layers) -> void:
 		_editor_menu.current_editor.object_box.object_deleted.connect(_object_deleted)
 		_editor_menu.current_editor.object_box.object_resized.connect(_object_resized)
 		_editor_menu.current_editor.object_box.object_text_edited.connect(_object_text_edited)
-		_editor_menu.current_editor.object_box.object_options_changed.connect(_object_options_changed )
+		_editor_menu.current_editor.object_box.object_settings_changed.connect(_object_settings_changed)
 	
 	block_cursor.init(layers, self)
 	draw_cursor.init(layers, self)
@@ -184,6 +184,6 @@ func _object_text_edited(object_info: Dictionary):
 		current_cursor._object_text_edited(object_info)
 
 
-func _object_options_changed(object_info: Dictionary):
-	if current_cursor != null and current_cursor.has_method("_object_options_changed"):
-		current_cursor._object_options_changed(object_info)
+func _object_settings_changed(object_info: Dictionary):
+	if current_cursor != null and current_cursor.has_method("_object_settings_changed"):
+		current_cursor._object_settings_changed(object_info)

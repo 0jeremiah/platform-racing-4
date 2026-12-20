@@ -1,5 +1,6 @@
 extends Sprite2D
 
+var layer = null
 var stamp_id = ""
 var stamp_position: Vector2 = Vector2(0, 0)
 var stamp_scale: Vector2 = Vector2(0, 0)

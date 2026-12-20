@@ -1,0 +1,135 @@
+[gd_scene format=3 uid="uid://dcnetedxm8qlq"]
+
+[ext_resource type="Script" uid="uid://c4itrre1stqs4" path="res://pages/editor/setting_popups/stamp_settings/stamp_settings.gd" id="1_g0ugj"]
+[ext_resource type="PackedScene" uid="uid://ko7w5i4fch0c" path="res://stamps/stamp_button.tscn" id="2_h2j01"]
+[ext_resource type="Script" uid="uid://b4topjx0jxapw" path="res://ui/editbox.gd" id="3_b13g0"]
+
+[node name="StampSettings" type="Control" unique_id=107693339]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 420.0
+offset_bottom = 180.0
+script = ExtResource("1_g0ugj")
+
+[node name="StampGraphicLabel" type="RichTextLabel" parent="." unique_id=251179561]
+layout_mode = 0
+offset_top = 15.0
+offset_right = 150.0
+offset_bottom = 45.0
+theme_override_font_sizes/normal_font_size = 20
+text = "Stamp Graphic:"
+
+[node name="StampPosition1Label" type="RichTextLabel" parent="." unique_id=1089125164]
+layout_mode = 0
+offset_top = 70.0
+offset_right = 180.0
+offset_bottom = 100.0
+theme_override_font_sizes/normal_font_size = 20
+text = "Stamp Position: {x:"
+
+[node name="StampPosition2Label" type="RichTextLabel" parent="." unique_id=1688824015]
+layout_mode = 0
+offset_left = 280.0
+offset_top = 70.0
+offset_right = 310.0
+offset_bottom = 100.0
+theme_override_font_sizes/normal_font_size = 20
+text = ", y:"
+
+[node name="StampPosition3Label" type="RichTextLabel" parent="." unique_id=1190771200]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 70.0
+offset_right = 420.0
+offset_bottom = 100.0
+theme_override_font_sizes/normal_font_size = 20
+text = "}"
+
+[node name="StampScale1Label" type="RichTextLabel" parent="." unique_id=1673869035]
+layout_mode = 0
+offset_top = 110.0
+offset_right = 150.0
+offset_bottom = 140.0
+theme_override_font_sizes/normal_font_size = 20
+text = "Stamp Scale: {x:"
+
+[node name="StampScale2Label" type="RichTextLabel" parent="." unique_id=624769667]
+layout_mode = 0
+offset_left = 250.0
+offset_top = 110.0
+offset_right = 280.0
+offset_bottom = 140.0
+theme_override_font_sizes/normal_font_size = 20
+text = ", y:"
+
+[node name="StampScale3Label" type="RichTextLabel" parent="." unique_id=1073970127]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 110.0
+offset_right = 390.0
+offset_bottom = 140.0
+theme_override_font_sizes/normal_font_size = 20
+text = "}"
+
+[node name="StampRotationLabel" type="RichTextLabel" parent="." unique_id=2039334137]
+layout_mode = 0
+offset_top = 150.0
+offset_right = 160.0
+offset_bottom = 180.0
+theme_override_font_sizes/normal_font_size = 20
+text = "Stamp Rotation:"
+
+[node name="StampButton" parent="." unique_id=747498303 instance=ExtResource("2_h2j01")]
+layout_mode = 0
+offset_left = 150.0
+offset_right = 210.0
+
+[node name="StampPositionXBox" type="LineEdit" parent="." unique_id=1937138427]
+layout_mode = 0
+offset_left = 180.0
+offset_top = 70.0
+offset_right = 280.0
+offset_bottom = 100.0
+theme_override_font_sizes/font_size = 16
+text = "0.0"
+script = ExtResource("3_b13g0")
+
+[node name="StampPositionYBox" type="LineEdit" parent="." unique_id=1483789555]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 70.0
+offset_right = 410.0
+offset_bottom = 100.0
+theme_override_font_sizes/font_size = 16
+text = "0.0"
+script = ExtResource("3_b13g0")
+
+[node name="StampScaleXBox" type="LineEdit" parent="." unique_id=1032089838]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 110.0
+offset_right = 250.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 16
+text = "1.0"
+script = ExtResource("3_b13g0")
+
+[node name="StampScaleYBox" type="LineEdit" parent="." unique_id=1985026039]
+layout_mode = 0
+offset_left = 280.0
+offset_top = 110.0
+offset_right = 380.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 16
+text = "1.0"
+script = ExtResource("3_b13g0")
+
+[node name="StampRotationBox" type="LineEdit" parent="." unique_id=1120208594]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 150.0
+offset_right = 260.0
+offset_bottom = 180.0
+theme_override_font_sizes/font_size = 16
+text = "0.0"
+script = ExtResource("3_b13g0")

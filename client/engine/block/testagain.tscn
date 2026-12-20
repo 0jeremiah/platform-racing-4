@@ -1,60 +1,27 @@
 [gd_scene format=3 uid="uid://b0y83yrasovo4"]
 
-[ext_resource type="Shader" uid="uid://6s62y8d1hhun" path="res://engine/drawshader.gdshader" id="1_b7nnw"]
-[ext_resource type="Shader" uid="uid://bt456l4aiymg4" path="res://engine/eraseshader.gdshader" id="2_tjr6g"]
+[ext_resource type="Script" uid="uid://ce618qus8atfy" path="res://engine/block/testagain.gd" id="1_tjr6g"]
+[ext_resource type="Script" uid="uid://cwefboj7f6qj4" path="res://engine/block/linedrawer.gd" id="2_g5nxc"]
 [ext_resource type="Texture2D" uid="uid://h73h4losk6kw" path="res://engine/bg/pr2bg4-desert.svg" id="3_g5nxc"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_lstbm"]
-shader = ExtResource("1_b7nnw")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_u4hrv"]
-shader = ExtResource("2_tjr6g")
-
 [node name="Testagain" type="Node2D" unique_id=1228157433]
+script = ExtResource("1_tjr6g")
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=1672784140]
-offset_right = 500.0
-offset_bottom = 500.0
+offset_right = 1920.0
+offset_bottom = 1080.0
 
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1166032440]
 transparent_bg = true
 handle_input_locally = false
-size = Vector2i(500, 500)
+size = Vector2i(1920, 1080)
 render_target_update_mode = 4
 
-[node name="Control" type="Control" parent="SubViewportContainer/SubViewport" unique_id=456582754]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+[node name="Drawer" type="Node2D" parent="SubViewportContainer/SubViewport" unique_id=1300266118]
+script = ExtResource("2_g5nxc")
 
-[node name="CanvasGroup" type="CanvasGroup" parent="SubViewportContainer/SubViewport" unique_id=1400402432]
-z_as_relative = false
-material = SubResource("ShaderMaterial_lstbm")
-
-[node name="Line2D" type="Line2D" parent="SubViewportContainer/SubViewport/CanvasGroup" unique_id=1617487025]
-z_as_relative = false
-points = PackedVector2Array(13, 8, 151, 107, 78, 162, 57, 110, 152, 26)
-
-[node name="Line2D2" type="Line2D" parent="SubViewportContainer/SubViewport/CanvasGroup" unique_id=137185128]
-z_index = 2
-z_as_relative = false
-points = PackedVector2Array(49, 223, 126, 193, 195, 127, 237, 191, 168, 197)
-
-[node name="CanvasGroup2" type="CanvasGroup" parent="SubViewportContainer/SubViewport" unique_id=484735644]
-z_index = 3
-z_as_relative = false
-material = SubResource("ShaderMaterial_u4hrv")
-
-[node name="Line2D" type="Line2D" parent="SubViewportContainer/SubViewport/CanvasGroup2" unique_id=1105707783]
-z_index = 3
-z_as_relative = false
-points = PackedVector2Array(34, 54, 247, 171, 67, 203, 40, 137, 149, 57)
-
-[node name="Line2D2" type="Line2D" parent="SubViewportContainer/SubViewport/CanvasGroup2" unique_id=406887147]
-z_index = 2
-z_as_relative = false
-points = PackedVector2Array(34, 54, 247, 171, 67, 203, 40, 137, 149, 57)
+[node name="Eraser" type="Node2D" parent="SubViewportContainer/SubViewport" unique_id=853756489]
+script = ExtResource("2_g5nxc")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=828014711]
 visible = false
@@ -73,12 +40,22 @@ offset_bottom = 281.0
 color = Color(1, 1, 1, 0.3372549)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1316507720]
+visible = false
 texture = ExtResource("3_g5nxc")
 centered = false
 region_enabled = true
 region_rect = Rect2(3, 0, 550, 400)
 
 [node name="ColorRect3" type="ColorRect" parent="." unique_id=2130387888]
+visible = false
 offset_right = 550.0
 offset_bottom = 400.0
 color = Color(0.8784314, 0.78431374, 0.72156864, 0.49803922)
+
+[node name="Line2D" type="Line2D" parent="." unique_id=2124695427]
+points = PackedVector2Array(207, 122, 410, 108)
+width = 1.0
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true

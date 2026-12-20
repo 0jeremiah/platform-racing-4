@@ -3,34 +3,34 @@ class_name BlockLayers
 
 signal layers_changed
 
-@onready var block_layers_viewport_container = $BlockLayersViewportContainer
-@onready var block_layers_viewport = $BlockLayersViewportContainer/BlockLayersViewport
-@onready var art_layers_viewport_container = $BlockLayersViewportContainer/BlockLayersViewport/ArtLayersViewportContainer
-@onready var art_layers_viewport = $BlockLayersViewportContainer/BlockLayersViewport/ArtLayersViewportContainer/ArtLayersViewport
-@onready var art_layers = $BlockLayersViewportContainer/BlockLayersViewport/ArtLayersViewportContainer/ArtLayersViewport/ArtLayers
+#@onready var block_layers_viewport_container = $BlockLayersViewportContainer
+#@onready var block_layers_viewport = $BlockLayersViewportContainer/BlockLayersViewport
+@onready var checkered_bg_graphic = $CheckeredBGGraphic
+@onready var art_layers_viewport_container = $ArtLayersViewportContainer
+@onready var art_layers_viewport = $ArtLayersViewportContainer/ArtLayersViewport
+@onready var art_layers = $ArtLayersViewportContainer/ArtLayersViewport/ArtLayers
 
 const ART_LAYER = preload("res://layers/artlayer.tscn")
 
 var art_target_layer: String = ""
+var art_layers_position: Vector2 = Vector2(0.0, 0.0)
+var art_layers_scale: Vector2 = Vector2(1.0, 1.0)
 
 
 func _process(_delta: float):
 	var main_camera = get_viewport().get_camera_2d()
 	if main_camera:
-		var window_size = get_viewport().get_visible_rect().size
-		block_layers_viewport_container.size = window_size
-		block_layers_viewport.size = window_size
-		block_layers_viewport_container.offset_transform_scale = Vector2(1, 1) / main_camera.zoom
-		block_layers_viewport_container.offset_transform_position = main_camera.get_screen_center_position() - (((window_size / main_camera.zoom) / 2) / block_layers_viewport_container.offset_transform_scale)
 		art_layers_viewport_container.size = Vector2(Settings.tile_size)
 		art_layers_viewport.size = Vector2(Settings.tile_size)
-		art_layers_viewport_container.offset_transform_scale = Vector2(1, 1) * main_camera.zoom
-		art_layers_viewport_container.offset_transform_position = (-main_camera.get_screen_center_position() * art_layers_viewport_container.offset_transform_scale) + ((window_size / 2) - (Vector2(Settings.tile_size) / 2))
+		art_layers_viewport_container.offset_transform_scale = Vector2(2, 2)
+		art_layers_position = -((Vector2(Settings.tile_size) / main_camera.zoom) / 2)
+		art_layers_scale = Vector2(0.5, 0.5)
+		art_layers_viewport_container.offset_transform_position = -Vector2(Settings.tile_size) / 2
 
 
 func clear() -> void:
 	for layer in art_layers.get_children():
-		layer.free()
+		remove_art_layer(layer.name)
 	emit_signal("layers_changed")
 
 
@@ -52,6 +52,8 @@ func add_art_layer(layer_name: String) -> ArtLayer:
 	layer.name = layer_name
 	layer.set_layer_name(layer_name)
 	art_layers.add_child(layer)
+	layer.current_layers = self
+	set_target_art_layer(layer.name)
 	return layer
 
 
@@ -64,8 +66,6 @@ func remove_art_layer(layer_name: String) -> void:
 			else:
 				set_target_art_layer(art_layers.get_child(0).name)
 		layer.free()
-		if art_layers.get_child_count() == 0:
-			set_target_art_layer(add_art_layer("Layer 1").name)
 
 
 func _layers_loaded():

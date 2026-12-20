@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://bhw1mbgjp7dby"]
+[gd_scene format=3 uid="uid://bhw1mbgjp7dby"]
 
 [ext_resource type="Script" uid="uid://dyjok55lmblxb" path="res://pages/title/title.gd" id="1_d2gdb"]
 [ext_resource type="FontFile" uid="uid://bl2oollbyb0rj" path="res://fonts/gwibble/gwibble.ttf" id="2_a4giu"]
@@ -99,7 +99,7 @@ _data = {
 &"scroll": SubResource("Animation_ht0b2")
 }
 
-[node name="Title" type="Control"]
+[node name="Title" type="Control" unique_id=720967073]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -109,9 +109,9 @@ grow_vertical = 2
 theme = ExtResource("3_k3j40")
 script = ExtResource("1_d2gdb")
 
-[node name="ParallaxBg" parent="." instance=ExtResource("3_033iv")]
+[node name="ParallaxBg" parent="." unique_id=433578521 instance=ExtResource("3_033iv")]
 
-[node name="Title1" type="Label" parent="."]
+[node name="Title1" type="Label" parent="." unique_id=377400701]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -132,7 +132,7 @@ theme_override_font_sizes/font_size = 164
 text = "Platform Racing"
 horizontal_alignment = 1
 
-[node name="Title2" type="Label" parent="."]
+[node name="Title2" type="Label" parent="." unique_id=1871706381]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -153,7 +153,7 @@ theme_override_font_sizes/font_size = 164
 text = "-- 4 --"
 horizontal_alignment = 1
 
-[node name="Title0" type="Label" parent="."]
+[node name="Title0" type="Label" parent="." unique_id=321095000]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -174,35 +174,35 @@ theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 140
 horizontal_alignment = 1
 
-[node name="Title-text-fill" type="Sprite2D" parent="Title0"]
+[node name="Title-text-fill" type="Sprite2D" parent="Title0" unique_id=458483684]
 clip_children = 1
 position = Vector2(721, 156)
 scale = Vector2(0.644, 0.644)
 texture = ExtResource("5_giwdd")
 
-[node name="Hay-5" type="Sprite2D" parent="Title0/Title-text-fill"]
+[node name="Hay-5" type="Sprite2D" parent="Title0/Title-text-fill" unique_id=934100135]
 position = Vector2(900, 100)
 texture = ExtResource("5_r1m53")
 
-[node name="Hay-5-duplicate" type="Sprite2D" parent="Title0/Title-text-fill"]
+[node name="Hay-5-duplicate" type="Sprite2D" parent="Title0/Title-text-fill" unique_id=1345095801]
 position = Vector2(4996, 100)
 texture = ExtResource("5_r1m53")
 
-[node name="ColorRect" type="ColorRect" parent="Title0/Title-text-fill"]
+[node name="ColorRect" type="ColorRect" parent="Title0/Title-text-fill" unique_id=1089327113]
 modulate = Color(1, 1, 1, 0.533333)
 offset_left = 1295.03
 offset_top = -422.36
-offset_right = 1414.03
+offset_right = 1414.0298
 offset_bottom = 203.64001
 rotation = 0.305433
 
-[node name="Title-text-fill2" type="Sprite2D" parent="Title0"]
+[node name="Title-text-fill2" type="Sprite2D" parent="Title0" unique_id=113572629]
 modulate = Color(1, 1, 1, 0.466667)
 position = Vector2(721, 156)
 scale = Vector2(0.644, 0.644)
 texture = ExtResource("5_giwdd")
 
-[node name="ImportPR2LevelButton" type="Button" parent="."]
+[node name="ImportPR2LevelButton" type="Button" parent="." unique_id=429029127]
 layout_mode = 0
 offset_left = 866.0
 offset_top = 903.0
@@ -210,7 +210,7 @@ offset_right = 1067.0
 offset_bottom = 941.0
 text = "Import PR2 Level"
 
-[node name="CheckLoginPanel" type="Control" parent="."]
+[node name="CheckLoginPanel" type="Control" parent="." unique_id=164073904]
 visible = false
 anchors_preset = 0
 offset_left = 825.0
@@ -218,12 +218,12 @@ offset_top = 540.0
 offset_right = 1095.0
 offset_bottom = 630.0
 
-[node name="Panel" type="Panel" parent="CheckLoginPanel"]
+[node name="Panel" type="Panel" parent="CheckLoginPanel" unique_id=1222976167]
 layout_mode = 0
 offset_right = 270.0
 offset_bottom = 90.0
 
-[node name="CheckLoginLabel" type="RichTextLabel" parent="CheckLoginPanel"]
+[node name="CheckLoginLabel" type="RichTextLabel" parent="CheckLoginPanel" unique_id=38377202]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 10.0
@@ -232,7 +232,7 @@ offset_bottom = 40.0
 text = "Checking your login..."
 horizontal_alignment = 1
 
-[node name="CancelButton" type="Button" parent="CheckLoginPanel"]
+[node name="CancelButton" type="Button" parent="CheckLoginPanel" unique_id=1379818877]
 layout_mode = 0
 offset_left = 100.0
 offset_top = 50.0
@@ -242,14 +242,14 @@ theme = ExtResource("3_k3j40")
 theme_override_font_sizes/font_size = 17
 text = "Cancel"
 
-[node name="MenuPanel" parent="." instance=ExtResource("7_7a7x7")]
+[node name="MenuPanel" parent="." unique_id=163310358 instance=ExtResource("7_7a7x7")]
 layout_mode = 0
 offset_left = 870.0
 offset_top = 540.0
 offset_right = 1050.0
 offset_bottom = 880.0
 
-[node name="LoginPanel" parent="." instance=ExtResource("8_08g0i")]
+[node name="LoginPanel" parent="." unique_id=2082439425 instance=ExtResource("8_08g0i")]
 visible = false
 layout_mode = 0
 offset_left = 710.0
@@ -257,106 +257,6 @@ offset_top = 540.0
 offset_right = 1210.0
 offset_bottom = 720.0
 
-[node name="NotLoggedInPanel" type="Panel" parent="."]
-visible = false
-layout_mode = 0
-offset_left = 797.0
-offset_top = 518.0
-offset_right = 1147.0
-offset_bottom = 818.0
-
-[node name="VBoxContainer" type="VBoxContainer" parent="NotLoggedInPanel"]
-layout_mode = 0
-offset_left = 25.0
-offset_top = 27.0
-offset_right = 325.0
-offset_bottom = 277.0
-alignment = 1
-
-[node name="LoginButton" type="Button" parent="NotLoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Login"
-
-[node name="GuestPlayButton" type="Button" parent="NotLoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Play as a Guest"
-
-[node name="CreateAccountButton" type="Button" parent="NotLoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Create Account"
-
-[node name="LevelEditorButton" type="Button" parent="NotLoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Goto Level Editor"
-
-[node name="BlockEditorButton" type="Button" parent="NotLoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Goto Block Editor"
-
-[node name="CreditsButton" type="Button" parent="NotLoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Credits"
-
-[node name="LoggedInPanel" type="Panel" parent="."]
-visible = false
-layout_mode = 0
-offset_left = 797.0
-offset_top = 518.0
-offset_right = 1147.0
-offset_bottom = 858.0
-
-[node name="VBoxContainer" type="VBoxContainer" parent="LoggedInPanel"]
-layout_mode = 0
-offset_left = 25.0
-offset_top = 27.0
-offset_right = 325.0
-offset_bottom = 277.0
-alignment = 1
-
-[node name="NicknameLabel" type="Label" parent="LoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Welcome, Nickname!"
-horizontal_alignment = 1
-
-[node name="LobbyButton" type="Button" parent="LoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Go To Lobby"
-
-[node name="LevelEditorButton" type="Button" parent="LoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Goto Level Editor"
-
-[node name="BlockEditorButton" type="Button" parent="LoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Goto Block Editor"
-
-[node name="CreditsButton" type="Button" parent="LoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Credits"
-
-[node name="UserSettingsButton" type="Button" parent="LoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Account Settings"
-
-[node name="LogoutButton" type="Button" parent="LoggedInPanel/VBoxContainer"]
-layout_mode = 2
-theme = ExtResource("3_k3j40")
-text = "Logout"
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_h14ik")
-}
-autoplay = "scroll"
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=793851102]
+libraries/ = SubResource("AnimationLibrary_h14ik")
+autoplay = &"scroll"

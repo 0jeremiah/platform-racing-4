@@ -16,6 +16,8 @@ var all_finish_blocks = []
 var start_i = 0
 var map_target_layer: String = ""
 var art_target_layer: String = ""
+var art_layers_position: Vector2 = Vector2(0.0, 0.0)
+var art_layers_scale: Vector2 = Vector2(1.0, 1.0)
 
 
 func _process(_delta: float):
@@ -26,13 +28,15 @@ func _process(_delta: float):
 		art_layers_viewport.size = window_size
 		art_layers_viewport_container.offset_transform_scale = Vector2(1, 1) / main_camera.zoom
 		art_layers_viewport_container.offset_transform_position = main_camera.get_screen_center_position() - (((window_size / main_camera.zoom) / 2) / art_layers_viewport_container.offset_transform_scale)
+		art_layers_position = art_layers_viewport_container.global_position
+		art_layers_scale = main_camera.zoom
 
 
 func clear() -> void:
 	for layer in map_layers.get_children():
-		layer.free()
+		remove_map_layer(layer.name)
 	for layer in art_layers.get_children():
-		layer.free()
+		remove_art_layer(layer.name)
 	all_start_options = []
 	start_i = 0
 	emit_signal("layers_changed")
@@ -69,6 +73,7 @@ func add_map_layer(layer_name: String) -> MapLayer:
 	layer.name = layer_name
 	layer.set_layer_name(layer_name)
 	map_layers.add_child(layer)
+	set_target_map_layer(layer.name)
 	return layer
 
 
@@ -77,6 +82,8 @@ func add_art_layer(layer_name: String) -> ArtLayer:
 	layer.name = layer_name
 	layer.set_layer_name(layer_name)
 	art_layers.add_child(layer)
+	layer.current_layers = self
+	set_target_art_layer(layer.name)
 	return layer
 
 
@@ -89,8 +96,6 @@ func remove_map_layer(layer_name: String) -> void:
 			else:
 				set_target_map_layer(map_layers.get_child(0).name)
 		layer.free()
-		if map_layers.get_child_count() == 0:
-			set_target_map_layer(add_map_layer("Layer 1").name)
 
 
 func remove_art_layer(layer_name: String) -> void:
@@ -102,8 +107,6 @@ func remove_art_layer(layer_name: String) -> void:
 			else:
 				set_target_art_layer(art_layers.get_child(0).name)
 		layer.free()
-		if art_layers.get_child_count() == 0:
-			set_target_art_layer(add_art_layer("Layer 1").name)
 
 
 func calc_used_rect() -> void:

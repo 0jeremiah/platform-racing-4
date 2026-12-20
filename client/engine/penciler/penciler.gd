@@ -127,9 +127,7 @@ func _on_editor_event(event: Dictionary) -> void:
 		layer.set_art_alpha(event.get("alpha", 100))
 		layer.set_art_anchor(Vector2(event.get("anchor", {"x": 0, "y": 0}).x, event.get("anchor", {"x": 0, "y": 0}).y))
 		layer.set_layer_z_index(event.get("z_index", 10))
-		current_layers.set_target_art_layer(event.name)
 		layer.layer_name = event.name
-		current_layers.emit_signal("layers_changed")
 	
 	if event.type == EditorEvents.ADD_STAMP:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
@@ -145,19 +143,24 @@ func _on_editor_event(event: Dictionary) -> void:
 		stamps.add_child(stamp)
 		stamp.set_stamp_properties(stamp_dictionary)
 	
+	if event.type == EditorEvents.SET_STAMP_ID:
+		var layer = current_layers.art_layers.get_node(event.layer_name)
+		var stamp = layer.stamps.get_node(event.stamp_name)
+		stamp.set_stamp_id(event.id)
+	
 	if event.type == EditorEvents.SET_STAMP_POSITION:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
-		var stamp = layer.stamps.get_node(event.stamp_name).get_child(0)
+		var stamp = layer.stamps.get_node(event.stamp_name)
 		stamp.set_stamp_position(Vector2(event.position.x, event.position.y))
 	
 	if event.type == EditorEvents.SET_STAMP_SCALE:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
-		var stamp = layer.stamps.get_node(event.stamp_name).get_child(0)
+		var stamp = layer.stamps.get_node(event.stamp_name)
 		stamp.set_stamp_scale(Vector2(event.scale.x, event.scale.y))
 	
 	if event.type == EditorEvents.SET_STAMP_ROTATION:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
-		var stamp = layer.stamps.get_node(event.stamp_name).get_child(0)
+		var stamp = layer.stamps.get_node(event.stamp_name)
 		stamp.set_stamp_rotation(event.rotation)
 	
 	if event.type == EditorEvents.DELETE_STAMP:
@@ -209,6 +212,16 @@ func _on_editor_event(event: Dictionary) -> void:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
 		var text = layer.texts.get_node(event.text_name)
 		text.set_text_string(event.text)
+	
+	if event.type == EditorEvents.SET_TEXT_FONT:
+		var layer = current_layers.art_layers.get_node(event.layer_name)
+		var text = layer.texts.get_node(event.text_name)
+		text.set_text_font(event.font)
+	
+	if event.type == EditorEvents.SET_TEXT_FONT_SIZE:
+		var layer = current_layers.art_layers.get_node(event.layer_name)
+		var text = layer.texts.get_node(event.text_name)
+		text.set_text_font_size(event.font_size)
 
 	if event.type == EditorEvents.SET_TEXT_POSITION:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
@@ -220,25 +233,15 @@ func _on_editor_event(event: Dictionary) -> void:
 		var text = layer.texts.get_node(event.text_name)
 		text.set_text_scale(Vector2(event.scale.x, event.scale.y))
 
-	if event.type == EditorEvents.SET_TEXT_FONT_SIZE:
+	if event.type == EditorEvents.SET_TEXT_ROTATION:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
 		var text = layer.texts.get_node(event.text_name)
-		text.set_text_font_size(event.font_size)
+		text.set_text_rotation(event.rotation)
 
 	if event.type == EditorEvents.SET_TEXT_COLOR:
 		var layer = current_layers.art_layers.get_node(event.layer_name)
 		var text = layer.texts.get_node(event.text_name)
 		text.set_text_color(event.color)
-
-	if event.type == EditorEvents.SET_TEXT_ROTATION:
-		var layer = current_layers.art_layers.get_node(event.layer_name)
-		var text = layer.texts.get_node(event.stamp_name)
-		text.set_text_rotation(event.rotation)
-
-	if event.type == EditorEvents.SET_TEXT_FONT:
-		var layer = current_layers.art_layers.get_node(event.layer_name)
-		var text = layer.texts.get_node(event.stamp_name)
-		text.set_text_font(event.font)
 
 	if event.type == EditorEvents.DELETE_TEXT:
 		var layer = current_layers.art_layers.get_node(event.layer_name)

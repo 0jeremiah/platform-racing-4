@@ -2,6 +2,7 @@ extends Node2D
 
 signal editor_event
 
+@onready var stamp_settings_popup = preload("res://pages/editor/setting_popups/stamp_settings/stamp_settings_popup.gd")
 @onready var stamp_icon = $StampIcon
 
 var active: bool = false
@@ -10,7 +11,7 @@ var cursor_parent = null
 var mode: String = "sticker"
 var stamp_id: String = "cactus"
 var stamp_size: int = 200
-var stamp_rotation: int = 0
+var stamp_rotation: int = 0.0
 
 
 func deactivate():
@@ -57,7 +58,7 @@ func on_mouse_down():
 				location = layer.stamps
 			var viewport_mouse_position = layer.get_viewport().get_mouse_position()
 			var viewport_position = Vector2(0.0, 0.0) if layer.get_viewport().get_parent() is not SubViewportContainer else layer.get_viewport().get_parent().position
-			var mouse_position = location.get_local_mouse_position() + layer.anchor
+			var mouse_position = location.get_local_mouse_position()
 			if mode == "stamp":
 				emit_signal("editor_event", {
 					"type": EditorEvents.ADD_LINE,
@@ -79,11 +80,16 @@ func on_mouse_down():
 				if "object_box" in cursor_parent.editor_menu.current_editor:
 					var object_box = cursor_parent.editor_menu.current_editor.object_box
 					var spawn_position = viewport_position + selected_stamp.position
-					object_box.set_object_info({"delete": true, "resize": true, "options": true, "text": false},
-					{"type": "stamp", "node": selected_stamp, "position": spawn_position,
-					"rotation": selected_stamp.rotation_degrees, "offset": selected_stamp.offset,
-					"size": selected_stamp.texture.get_size(), "scale": selected_stamp.scale, "info": str(layer.name)})
-					object_box.current_layer = layer
+					var settings = {"stamp_id": selected_stamp.stamp_id, "stamp_position": selected_stamp.stamp_position,
+					"stamp_scale": selected_stamp.stamp_scale, "stamp_rotation": selected_stamp.stamp_rotation}
+					object_box.set_enabled_buttons(true, true, true, false)
+					object_box.set_object_info({"type": "stamp", "node": selected_stamp, "position": spawn_position,
+					"rotation": selected_stamp.stamp_rotation, "offset": selected_stamp.offset,
+					"size": selected_stamp.texture.get_size(), "scale": selected_stamp.scale, "layer": layer,
+					"settings": settings})
+					object_box.set_settings_popup(stamp_settings_popup,
+					{"stamp_settings_func": Callable(object_box, "_change_object_settings"),
+					"stamp_node": object_box.object_info.node})
 			else:
 				emit_signal("editor_event", {
 					"type": EditorEvents.ADD_STAMP,
@@ -133,7 +139,7 @@ func set_stamp_mode(new_mode: String) -> void:
 func _object_moved(object_info: Dictionary):
 	emit_signal("editor_event", {
 		"type": EditorEvents.SET_STAMP_POSITION,
-		"layer_name": object_info.info,
+		"layer_name": str(object_info.layer.name),
 		"stamp_name": str(object_info.node.name),
 		"position": object_info.node.position
 	})
@@ -142,7 +148,7 @@ func _object_moved(object_info: Dictionary):
 func _object_deleted(object_info: Dictionary):
 	emit_signal("editor_event", {
 		"type": EditorEvents.DELETE_STAMP,
-		"layer_name": object_info.info,
+		"layer_name": str(object_info.layer.name),
 		"stamp_name": str(object_info.node.name)
 	})
 
@@ -150,10 +156,41 @@ func _object_deleted(object_info: Dictionary):
 func _object_resized(object_info: Dictionary):
 	emit_signal("editor_event", {
 		"type": EditorEvents.SET_STAMP_SCALE,
-		"layer_name": object_info.info,
+		"layer_name": str(object_info.layer.name),
 		"stamp_name": str(object_info.node.name),
 		"scale": object_info.node.scale
 	})
+
+
+func _object_settings_changed(object_info: Dictionary):
+	if object_info.settings.has("stamp_id") and object_info.node.stamp_id != object_info.settings.stamp_id:
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_STAMP_ID,
+			"layer_name": str(object_info.layer.name),
+			"stamp_name": str(object_info.node.name),
+			"id": object_info.settings.stamp_id
+		})
+	if object_info.settings.has("stamp_position") and object_info.node.stamp_position != Vector2(object_info.settings.stamp_position.x, object_info.settings.stamp_position.y):
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_STAMP_POSITION,
+			"layer_name": str(object_info.layer.name),
+			"stamp_name": str(object_info.node.name),
+			"position": object_info.settings.stamp_position
+		})
+	if object_info.settings.has("stamp_scale") and object_info.node.stamp_scale != Vector2(object_info.settings.stamp_scale.x, object_info.settings.stamp_scale.y):
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_STAMP_SCALE,
+			"layer_name": str(object_info.layer.name),
+			"stamp_name": str(object_info.node.name),
+			"scale": object_info.settings.stamp_scale
+		})
+	if object_info.settings.has("stamp_rotation") and object_info.node.stamp_rotation != object_info.settings.stamp_rotation:
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_STAMP_ROTATION,
+			"layer_name": str(object_info.layer.name),
+			"stamp_name": str(object_info.node.name),
+			"rotation": object_info.settings.stamp_rotation
+		})
 
 
 func update_display():

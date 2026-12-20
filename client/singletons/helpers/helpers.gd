@@ -10,7 +10,7 @@ func to_bitmask_32(num: int) -> int:
 
 
 func get_depth(node: Node) -> int:
-	if node is MapLayer:
+	if node is MapLayer or node is ArtLayer:
 		return node.z_axis
 	elif node is Character:
 		return node.tile_interaction.character_depth

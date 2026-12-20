@@ -79,7 +79,7 @@ func on_mouse_down():
 			print("DrawCursor::on_mouse_down")
 			var layer: ArtLayer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
 			var lines: Node2D = layer.lines
-			var mouse_position = lines.get_local_mouse_position() + layer.anchor
+			var mouse_position = lines.get_local_mouse_position()
 			#var draw_shader: Shader = preload("res://engine/drawshader.gdshader")
 			#var erase_shader: Shader = preload("res://engine/eraseshader.gdshader")
 			#var line_holder = CanvasGroup.new()
@@ -110,7 +110,7 @@ func on_drag():
 		if current_line:
 			var layer: ArtLayer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
 			var lines: Node2D = layer.lines
-			var mouse_position = lines.get_local_mouse_position() + layer.anchor
+			var mouse_position = lines.get_local_mouse_position()
 			var point = Vector2i((mouse_position - current_line.position).round())
 			if point != current_point:
 				current_line.add_point(point)

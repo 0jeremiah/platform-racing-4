@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bkn6pehivmaka"]
 
 [ext_resource type="Script" uid="uid://0mli4c5x7y74" path="res://ui/slider/slider.gd" id="1_nljcs"]
+[ext_resource type="PackedScene" uid="uid://c2u2omjpw5701" path="res://ui/editbox.tscn" id="2_fuwew"]
 
 [node name="Slider" type="Control" unique_id=264795872]
 layout_mode = 3
@@ -9,13 +10,12 @@ offset_right = 250.0
 offset_bottom = 60.0
 script = ExtResource("1_nljcs")
 
-[node name="SliderLineEdit" type="LineEdit" parent="." unique_id=104455105]
+[node name="SliderBox" parent="." unique_id=1786999638 instance=ExtResource("2_fuwew")]
 layout_mode = 0
 offset_right = 120.0
 offset_bottom = 30.0
 theme_override_font_sizes/font_size = 20
 text = "0"
-max_length = 10
 
 [node name="Slider" type="HSlider" parent="." unique_id=1287079796]
 layout_mode = 0

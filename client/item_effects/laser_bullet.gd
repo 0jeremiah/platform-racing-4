@@ -16,4 +16,7 @@ func hit_player(_character: Character) -> void:
 
 
 func hit_block(tile_map_layer: ConfigurableTileMapLayer, coords: Vector2i, events: Array, normal: Vector2 = Vector2.ZERO) -> void:
-	touch_block(tile_map_layer, coords, events, normal)
+	var block_info = tile_map_layer.get_block(coords)
+	if block_info.id != "" and block_info.node != null and block_info.node.active:
+		touch_block(tile_map_layer, coords, events, normal)
+		queue_free()

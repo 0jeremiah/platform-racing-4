@@ -5,7 +5,6 @@ class_name ProjectileEffect
 var projectile: Node2D
 var life: float = 3.3
 var from = null
-var delete_on_hit: bool = true
 
 
 func _setup_rigidbody_signals() -> void:
@@ -162,16 +161,11 @@ func touch_block(tile_map_layer: ConfigurableTileMapLayer, coords: Vector2i, eve
 
 	for event in events:
 		block.on(event, self, tile_map_layer, coords, normal)
-	
-	if delete_on_hit:
-		queue_free()
 
 
 func _notify_character_collision(character: Character) -> void:
 	if character != from and projectile.has_method("hit_player"):
 		projectile.hit_player(character)
-	if delete_on_hit:
-		queue_free()
 
 
 func get_tile_map_layer_events(normal: Vector2) -> Array[String]:

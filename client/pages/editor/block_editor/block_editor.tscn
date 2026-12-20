@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://hxj7vo2lfisv"]
 
-[ext_resource type="Texture2D" uid="uid://bkg1x1wdrj45c" path="res://pages/editor/block_editor/128x128CheckeredBackground.png" id="1_134e5"]
 [ext_resource type="Script" uid="uid://6uupinh4gbsj" path="res://pages/editor/block_editor/block_editor.gd" id="1_fchs8"]
 [ext_resource type="PackedScene" uid="uid://b37txmrlmt0ae" path="res://engine/editor/editor_camera.tscn" id="1_y4rav"]
 [ext_resource type="Texture2D" uid="uid://doixtom0t63ko" path="res://engine/bg/100x100.png" id="2_5wjmi"]
@@ -18,6 +17,7 @@
 script = ExtResource("1_fchs8")
 
 [node name="EditorCamera" parent="." unique_id=1866230088 instance=ExtResource("1_y4rav")]
+zoom = Vector2(0.5, 0.5)
 
 [node name="EditorEvents" parent="." unique_id=1308018944 instance=ExtResource("2_65o7d")]
 
@@ -31,13 +31,9 @@ texture = ExtResource("2_5wjmi")
 
 [node name="FollowCamera" parent="BG" unique_id=1519800096 instance=ExtResource("4_5cfgx")]
 
-[node name="Penciler" parent="." unique_id=1724511178 instance=ExtResource("3_nlrjn")]
-
-[node name="CheckerBGGraphic" type="Sprite2D" parent="." unique_id=1650496626]
-texture = ExtResource("1_134e5")
-region_rect = Rect2(0, 0, 64, 64)
-
 [node name="BlockManager" parent="." unique_id=1950016860 instance=ExtResource("7_o0ocb")]
+
+[node name="Penciler" parent="." unique_id=1724511178 instance=ExtResource("3_nlrjn")]
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=664711817]
 

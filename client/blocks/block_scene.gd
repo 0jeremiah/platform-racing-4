@@ -15,7 +15,6 @@ class_name BlockScene
 @onready var area_hitbox = $AreaHitbox
 @onready var block_detection_area = $BlockDetectionArea
 
-var laser_bullet = preload("res://item_effects/laser_bullet.tscn")
 var active: bool = true
 var id = ""
 var settings = ConfigurableBlockSettings.new()
@@ -40,6 +39,7 @@ var area_hitbox_enabled: bool = true
 var block_collision_layer: int = 0
 var just_hidden: bool = false
 var random_move_pattern: String  = ""
+var check_teleport_color: bool = false
 var is_change_block: bool = false
 var register_change_block: bool = true
 var move_block_active_mode: bool = false
@@ -131,6 +131,8 @@ func _process(delta: float) -> void:
 		else:
 			teleport_throttle_timer = 0.0
 			dull_square_graphic.visible = false
+	if check_teleport_color and teleport_color_texture.self_modulate != Color(settings.teleport_color):
+		teleport_color_texture.self_modulate = Color(settings.teleport_color)
 	if bump_timer > 0:
 		if bump_timer - delta > 0:
 			bump_timer -= delta
@@ -192,6 +194,11 @@ func _process(delta: float) -> void:
 			block_texture.modulate.a = 0.0 if fade_mode == "hidden" else 1.0
 	else:
 		block_texture.modulate.a = 1.0
+	if settings.block_type == ConfigurableBlockSettings.MIMIC:
+		if mimic_color1_texture.self_modulate != Color(settings.mimic_color1):
+			mimic_color1_texture.self_modulate = Color(settings.mimic_color1)
+		if mimic_color2_texture.self_modulate != Color(settings.mimic_color2):
+			mimic_color2_texture.self_modulate = Color(settings.mimic_color2)
 	block_texture.position = Vector2(((float(Settings.tile_size.x) / 2) * bump_direction.x) * (bump_timer / 0.5), ((float(Settings.tile_size.y) / 2) * bump_direction.y) * (bump_timer / 0.5))
 
 
@@ -205,12 +212,14 @@ func get_coords() -> Vector2i:
 
 
 func set_block_texture():
+	check_teleport_color = false
 	teleport_color_texture.visible = false
 	block_texture.texture = BlockManager.get_block_texture(id)
 	if settings.block_type != ConfigurableBlockSettings.MIMIC and settings.has_side_type(ConfigurableBlockSideSettings.TELEPORT):
 		teleport_color_texture.texture = BlockManager.get_block_teleport_texture(id)
 		teleport_color_texture.self_modulate = Color(settings.teleport_color)
 		teleport_color_texture.visible = true
+		check_teleport_color = true
 	elif settings.block_type == ConfigurableBlockSettings.MIMIC:
 		mimic_color1_texture.texture = BlockManager.get_block_mimic_color1_texture(id)
 		mimic_color1_texture.self_modulate = Color(settings.mimic_color1)

@@ -6,6 +6,7 @@ signal stamp_selected
 @onready var stamp_button = $StampButton
 var id: String = ""
 var stamp_size: float = 48.0
+var send_data: bool = true
 
 
 func _ready() -> void:
@@ -21,12 +22,18 @@ func init(stamp_id: String):
 
 func click_stamp():
 	if id:
-		emit_signal("stamp_clicked", {"id": id})
+		if send_data:
+			emit_signal("stamp_clicked", {"id": id})
+		else:
+			emit_signal("stamp_clicked")
 
 
 func select_stamp():
 	if id:
-		emit_signal("stamp_selected", {"id": id})
+		if send_data:
+			emit_signal("stamp_selected", {"id": id})
+		else:
+			emit_signal("stamp_selected")
 
 
 func _process(_delta: float) -> void:

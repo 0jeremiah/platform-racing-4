@@ -2,6 +2,7 @@ extends Node2D
 
 signal editor_event
 
+@onready var text_settings_popup = preload("res://pages/editor/setting_popups/text_settings/text_settings_popup.gd")
 @onready var sample_text = $SampleText
 @onready var caret = $Caret
 @onready var white_caret = $Caret/WhiteCaret
@@ -67,13 +68,18 @@ func on_mouse_down():
 				var selected_text = layer.get_text_at_position(viewport_mouse_position)
 				var object_box = get_parent().editor_menu.current_editor.object_box
 				var spawn_position = selected_text.position
+				var settings = {"text_font": selected_text.text_font, "text_font_size": selected_text.text_font_size,
+				"text_position": selected_text.text_position, "text_scale": selected_text.text_scale,
+				"text_rotation": selected_text.text_rotation, "text_color": selected_text.text_color}
 				if object_box:
-					object_box.set_object_info({"delete": true, "resize": true, "options": false, "text": true},
-					{"type": "text", "node": selected_text, "position": viewport_position + spawn_position,
-					"rotation": selected_text.text_rotation, "offset": Vector2(0, 0),
-					"size": selected_text.text_box.size, "scale": selected_text.text_scale,
-					"text": selected_text.text_string, "info": str(layer.name)}, {"font": text_font})
-				object_box.current_layer = layer
+					object_box.set_enabled_buttons(true, true, true, true)
+					object_box.set_object_info({"type": "text", "node": selected_text,
+					"position": viewport_position + spawn_position, "rotation": selected_text.text_rotation,
+					"offset": Vector2(0, 0), "size": selected_text.text_box.size, "scale": selected_text.text_scale,
+					"text": selected_text.text_string, "layer": layer, "settings": settings})
+					object_box.set_settings_popup(text_settings_popup,
+					{"text_settings_func": Callable(object_box, "_change_object_settings"),
+					"text_node": object_box.object_info.node})
 		else:
 			var object_box = get_parent().editor_menu.current_editor.object_box
 			if object_box and object_box.mode == "text":
@@ -131,7 +137,7 @@ func set_text_font(new_font: String) -> void:
 func _object_moved(object_info: Dictionary):
 	emit_signal("editor_event", {
 		"type": EditorEvents.SET_TEXT_POSITION,
-		"layer_name": object_info.info,
+		"layer_name": str(object_info.layer.name),
 		"text_name": str(object_info.node.name),
 		"position": object_info.node.position
 	})
@@ -140,7 +146,7 @@ func _object_moved(object_info: Dictionary):
 func _object_deleted(object_info: Dictionary):
 	emit_signal("editor_event", {
 		"type": EditorEvents.DELETE_TEXT,
-		"layer_name": object_info.info,
+		"layer_name": str(object_info.layer.name),
 		"text_name": str(object_info.node.name)
 	})
 
@@ -148,7 +154,7 @@ func _object_deleted(object_info: Dictionary):
 func _object_resized(object_info: Dictionary):
 	emit_signal("editor_event", {
 		"type": EditorEvents.SET_TEXT_SCALE,
-		"layer_name": object_info.info,
+		"layer_name": str(object_info.layer.name),
 		"text_name": str(object_info.node.name),
 		"scale": object_info.node.scale
 	})
@@ -157,10 +163,55 @@ func _object_resized(object_info: Dictionary):
 func _object_text_edited(object_info: Dictionary):
 	emit_signal("editor_event", {
 		"type": EditorEvents.SET_TEXT_STRING,
-		"layer_name": object_info.info,
+		"layer_name": str(object_info.layer.name),
 		"text_name": str(object_info.node.name),
 		"text": object_info.text
 	})
+
+
+func _object_settings_changed(object_info: Dictionary):
+	if object_info.settings.has("text_font") and object_info.node.text_font != object_info.settings.text_font:
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_TEXT_FONT,
+			"layer_name": str(object_info.layer.name),
+			"text_name": str(object_info.node.name),
+			"font": object_info.settings.text_font
+		})
+	if object_info.settings.has("text_font_size") and object_info.node.text_font_size != object_info.settings.text_font_size:
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_TEXT_FONT_SIZE,
+			"layer_name": str(object_info.layer.name),
+			"text_name": str(object_info.node.name),
+			"font_size": object_info.settings.text_font_size
+		})
+	if object_info.settings.has("text_position") and object_info.node.text_position != Vector2(object_info.settings.text_position.x, object_info.settings.text_position.y):
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_TEXT_POSITION,
+			"layer_name": str(object_info.layer.name),
+			"text_name": str(object_info.node.name),
+			"position": object_info.settings.text_position
+		})
+	if object_info.settings.has("text_scale") and object_info.node.text_scale != Vector2(object_info.settings.text_scale.x, object_info.settings.text_scale.y):
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_TEXT_SCALE,
+			"layer_name": str(object_info.layer.name),
+			"text_name": str(object_info.node.name),
+			"scale": object_info.settings.text_scale
+		})
+	if object_info.settings.has("text_rotation") and object_info.node.text_rotation != object_info.settings.text_rotation:
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_TEXT_ROTATION,
+			"layer_name": str(object_info.layer.name),
+			"text_name": str(object_info.node.name),
+			"rotation": object_info.settings.text_rotation
+		})
+	if object_info.settings.has("text_color") and object_info.node.text_color != object_info.settings.text_color:
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_TEXT_COLOR,
+			"layer_name": str(object_info.layer.name),
+			"text_name": str(object_info.node.name),
+			"color": Color(object_info.settings.text_color)
+		})
 
 
 func update_display():

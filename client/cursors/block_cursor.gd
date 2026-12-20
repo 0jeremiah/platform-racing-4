@@ -2,6 +2,7 @@ extends Node2D
 
 signal editor_event
 
+@onready var blocksettingsmenu_popup = preload("res://pages/editor/block_settings_menu/blocksettingsmenupopup.gd")
 @onready var eraser_icon = $EraserIcon
 @onready var block_icon = $BlockIcon
 @onready var teleport_color = $BlockIcon/TeleportColor
@@ -177,11 +178,14 @@ func on_mouse_up():
 				var spawn_position = coords * Settings.tile_size
 				var block_texture = Sprite2D.new()
 				block_texture.texture = BlockManager.get_block_texture(grabbed_block_id)
-				object_box.set_object_info({"delete": true, "resize": false, "options": true, "text": false},
-				{"type": "block", "node": block_texture, "position": spawn_position, "rotation": 0,
-				"offset": Vector2(0, 0), "size": Settings.tile_size, "scale": Vector2(1, 1),
-				"info": level_layers.get_target_map_layer()})
-				object_box.current_layer = layer
+				var current_block_settings = tile_map_layer.get_block(coords).settings
+				object_box.set_enabled_buttons(true, false, true, false)
+				object_box.set_object_info({"type": "block", "node": block_texture, "position": spawn_position,
+				"rotation": 0, "offset": Vector2(0, 0), "size": Settings.tile_size, "scale": Vector2(1, 1),
+				"layer": layer, "settings": current_block_settings})
+				object_box.set_settings_popup(blocksettingsmenu_popup,
+				{"blocksettingsmenu_func": Callable(object_box, "_change_object_options"),
+				"block_settings": current_block_settings})
 			grabbed_block_id = ""
 			grabbed_block_settings = null
 

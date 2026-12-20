@@ -83,72 +83,88 @@ func init(new_current_editor, new_layers: Node2D, new_show_layer_type: String) -
 	anchor_y_box.return_line.connect(_anchor_y_change)
 
 
+func deactivate():
+	active = false
+
+
+func activate():
+	active = true
+	if current_layers != null and current_editor != null:
+		_render()
+
+
 func _render() -> void:
-	clear()
-	new_button.disabled = true
-	move_up_button.disabled = true
-	move_down_button.disabled = true
-	set_anchor_button.disabled = true
-	delete_button.disabled = true
-	var alpha_render = true
-	var layer_array = []
-	var target_layer = ""
-	if current_editor.editor_menu.can_edit and show_layer_type == "blocks":
-		layer_array = current_layers.map_layers.get_children()
-		layer_array.reverse()
-		target_layer = current_layers.get_target_map_layer()
-		new_button.disabled = false
-		delete_button.disabled = false
-		if current_layers.map_layers.get_child_count() > 1 and current_layers.map_layers.get_node(target_layer).get_index() > 0:
-			move_down_button.disabled = false
-		if current_layers.map_layers.get_child_count() > 1 and current_layers.map_layers.get_node(target_layer).get_index() < current_layers.map_layers.get_child_count() - 1:
-			move_up_button.disabled = false
-	elif current_editor.editor_menu.can_edit and show_layer_type == "art":
-		layer_array = current_layers.art_layers.get_children()
-		layer_array.reverse()
-		target_layer = current_layers.get_target_art_layer()
-		new_button.disabled = false
-		delete_button.disabled = false
-		if current_layers.art_layers.get_child_count() > 1 and current_layers.art_layers.get_node(target_layer).get_index() > 0:
-			move_down_button.disabled = false
-		if current_layers.art_layers.get_child_count() > 1 and current_layers.art_layers.get_node(target_layer).get_index() < current_layers.art_layers.get_child_count() - 1:
-			move_up_button.disabled = false
-	var i: int = 0
-	for layer in layer_array:
-		if not (layer is MapLayer or layer is ArtLayer):
-			continue
-		i += 1
-		var row = LAYER_ROW.instantiate()
-		row.name = "LayerRow" + str(i)
-		row.get_node("LayerNameButton").text = layer.layer_name
-		row_holder.add_child(row)
-		
-		var layer_button = row.get_node("LayerNameButton")
-		if current_editor.editor_menu.can_edit:
-			layer_button.modulate.a = 1.0
-			layer_button.pressed.connect(_row_pressed.bind(layer.name, layer_button))
-			if target_layer == layer.name:
-				layer_button.button_pressed = true
-		else:
-			layer_button.modulate.a = 0.5
-	if alpha_render:
-		render_layers(show_layer_type)
-	update_boxes()
+	if active:
+		clear()
+		new_button.disabled = true
+		move_up_button.disabled = true
+		move_down_button.disabled = true
+		set_anchor_button.disabled = true
+		delete_button.disabled = true
+		var alpha_render = true
+		var layer_array = []
+		var target_layer = ""
+		if current_editor.editor_menu.can_edit and show_layer_type == "blocks":
+			layer_array = current_layers.map_layers.get_children()
+			layer_array.reverse()
+			target_layer = current_layers.get_target_map_layer()
+			new_button.disabled = false
+			delete_button.disabled = false
+			if current_layers.map_layers.get_child_count() > 1 and current_layers.map_layers.get_node(target_layer).get_index() > 0:
+				move_down_button.disabled = false
+			if current_layers.map_layers.get_child_count() > 1 and current_layers.map_layers.get_node(target_layer).get_index() < current_layers.map_layers.get_child_count() - 1:
+				move_up_button.disabled = false
+		elif current_editor.editor_menu.can_edit and show_layer_type == "art":
+			layer_array = current_layers.art_layers.get_children()
+			layer_array.reverse()
+			target_layer = current_layers.get_target_art_layer()
+			new_button.disabled = false
+			delete_button.disabled = false
+			if current_layers.art_layers.get_child_count() > 1 and current_layers.art_layers.get_node(target_layer).get_index() > 0:
+				move_down_button.disabled = false
+			if current_layers.art_layers.get_child_count() > 1 and current_layers.art_layers.get_node(target_layer).get_index() < current_layers.art_layers.get_child_count() - 1:
+				move_up_button.disabled = false
+		var i: int = 0
+		for layer in layer_array:
+			if not (layer is MapLayer or layer is ArtLayer):
+				continue
+			i += 1
+			var row = LAYER_ROW.instantiate()
+			row.name = "LayerRow" + str(i)
+			row.get_node("LayerNameButton").text = layer.layer_name
+			row_holder.add_child(row)
+			
+			var layer_button = row.get_node("LayerNameButton")
+			if current_editor.editor_menu.can_edit:
+				layer_button.modulate.a = 1.0
+				layer_button.pressed.connect(_row_pressed.bind(layer.name, layer_button))
+				if target_layer == layer.name:
+					layer_button.button_pressed = true
+			else:
+				layer_button.modulate.a = 0.5
+		if alpha_render:
+			render_layers()
+		update_boxes()
 
 
-func render_layers(_show_layer_type: String):
+func render_layers():
 	var visible_layer_array = []
 	var visible_target_layer = ""
-	if "map_layers" in current_layers:
-		visible_layer_array = current_layers.map_layers.get_children()
+	if "map_layers" in current_layers and show_layer_type == "blocks":
 		visible_target_layer = current_layers.get_target_map_layer()
-		for visible_layer in visible_layer_array:
-			visible_layer.modulate.a = 1.0 if !opaque_layers or opaque_layers and show_layer_type == "blocks" and visible_target_layer == visible_layer.name else 0.5
-	if "art_layers" in current_layers:
-		visible_layer_array = current_layers.art_layers.get_children()
+	elif "art_layers" in current_layers and show_layer_type == "art":
 		visible_target_layer = current_layers.get_target_art_layer()
-		for visible_layer in visible_layer_array:
-			visible_layer.modulate.a = 1.0 if !opaque_layers or opaque_layers and show_layer_type == "art" and visible_target_layer == visible_layer.name else 0.5
+	if visible_target_layer != "":
+		if "map_layers" in current_layers:
+			visible_layer_array = current_layers.map_layers.get_children()
+			visible_target_layer = current_layers.get_target_map_layer()
+			for visible_layer in visible_layer_array:
+				visible_layer.modulate.a = 1.0 if !opaque_layers or opaque_layers and show_layer_type == "blocks" and visible_target_layer == visible_layer.name else 0.5
+		if "art_layers" in current_layers:
+			visible_layer_array = current_layers.art_layers.get_children()
+			visible_target_layer = current_layers.get_target_art_layer()
+			for visible_layer in visible_layer_array:
+				visible_layer.modulate.a = 1.0 if !opaque_layers or opaque_layers and show_layer_type == "art" and visible_target_layer == visible_layer.name else 0.5
 
 
 func disable_box(box: LineEdit):
@@ -257,30 +273,31 @@ func _show_layer_name_panel_popup(layer_name: String, layer_button: Button):
 
 
 func _new_pressed():
-	if show_layer_type == "blocks":
-		var i = current_layers.map_layers.get_child_count() + 1
-		var new_name = "Layer " + str(i)
-		while(current_layers.map_layers.get_node(new_name)):
-			i += 1
-			new_name = "Layer " + str(i)
-		emit_signal("editor_event", {
-			"type": EditorEvents.ADD_MAP_LAYER,
-			"name": new_name
-		})
-		current_layers.set_target_map_layer(new_name)
-		_render()
-	elif show_layer_type == "art":
-		var i = current_layers.art_layers.get_child_count() + 1
-		var new_name = "Layer " + str(i)
-		while(current_layers.art_layers.get_node(new_name)):
-			i += 1
-			new_name = "Layer " + str(i)
-		emit_signal("editor_event", {
-			"type": EditorEvents.ADD_ART_LAYER,
-			"name": new_name
-		})
-		current_layers.set_target_art_layer(new_name)
-		_render()
+	if active:
+		if show_layer_type == "blocks":
+			var i = current_layers.map_layers.get_child_count() + 1
+			var new_name = "Layer " + str(i)
+			while(current_layers.map_layers.get_node(new_name)):
+				i += 1
+				new_name = "Layer " + str(i)
+			emit_signal("editor_event", {
+				"type": EditorEvents.ADD_MAP_LAYER,
+				"name": new_name
+			})
+			current_layers.set_target_map_layer(new_name)
+			_render()
+		elif show_layer_type == "art":
+			var i = current_layers.art_layers.get_child_count() + 1
+			var new_name = "Layer " + str(i)
+			while(current_layers.art_layers.get_node(new_name)):
+				i += 1
+				new_name = "Layer " + str(i)
+			emit_signal("editor_event", {
+				"type": EditorEvents.ADD_ART_LAYER,
+				"name": new_name
+			})
+			current_layers.set_target_art_layer(new_name)
+			_render()
 
 
 func _change_layer_visibility():
@@ -289,117 +306,125 @@ func _change_layer_visibility():
 
 
 func _delete_pressed():
-	if show_layer_type == "blocks":
-		emit_signal("editor_event", {
-			"type": EditorEvents.DELETE_MAP_LAYER,
-			"name": current_layers.get_target_map_layer()
-		})
-		_render()
-	elif show_layer_type == "art":
-		emit_signal("editor_event", {
-			"type": EditorEvents.DELETE_ART_LAYER,
-			"name": current_layers.get_target_art_layer()
-		})
-		_render()
+	if active:
+		if show_layer_type == "blocks":
+			emit_signal("editor_event", {
+				"type": EditorEvents.DELETE_MAP_LAYER,
+				"name": current_layers.get_target_map_layer()
+			})
+			_render()
+		elif show_layer_type == "art":
+			emit_signal("editor_event", {
+				"type": EditorEvents.DELETE_ART_LAYER,
+				"name": current_layers.get_target_art_layer()
+			})
+			_render()
 
 
 func _move_up_layer():
-	if show_layer_type == "blocks":
-		var layer = current_layers.map_layers.get_node(current_layers.get_target_map_layer())
-		if layer.get_index() < current_layers.map_layers.get_child_count() - 1:
-			current_layers.map_layers.move_child(layer, layer.get_index() + 1)
-			_render()
-	elif show_layer_type == "art":
-		var layer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
-		if layer.get_index() < current_layers.art_layers.get_child_count() - 1:
-			current_layers.art_layers.move_child(layer, layer.get_index() + 1)
-			_render()
+	if active:
+		if show_layer_type == "blocks":
+			var layer = current_layers.map_layers.get_node(current_layers.get_target_map_layer())
+			if layer.get_index() < current_layers.map_layers.get_child_count() - 1:
+				current_layers.map_layers.move_child(layer, layer.get_index() + 1)
+				_render()
+		elif show_layer_type == "art":
+			var layer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
+			if layer.get_index() < current_layers.art_layers.get_child_count() - 1:
+				current_layers.art_layers.move_child(layer, layer.get_index() + 1)
+				_render()
 
 
 func _move_down_layer():
-	if show_layer_type == "blocks":
-		var layer = current_layers.map_layers.get_node(current_layers.get_target_map_layer())
-		if layer.get_index() > 0:
-			current_layers.map_layers.move_child(layer, layer.get_index() - 1)
-			_render()
-	elif show_layer_type == "art":
-		var layer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
-		if layer.get_index() > 0:
-			current_layers.art_layers.move_child(layer, layer.get_index() - 1)
-			_render()
+	if active:
+		if show_layer_type == "blocks":
+			var layer = current_layers.map_layers.get_node(current_layers.get_target_map_layer())
+			if layer.get_index() > 0:
+				current_layers.map_layers.move_child(layer, layer.get_index() - 1)
+				_render()
+		elif show_layer_type == "art":
+			var layer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
+			if layer.get_index() > 0:
+				current_layers.art_layers.move_child(layer, layer.get_index() - 1)
+				_render()
 
 
 func _row_pressed(layer_name: String, layer_button: Button):
-	if show_layer_type == "blocks":
-		if current_layers.get_target_map_layer() == layer_name:
-			var layer = current_layers.map_layers.get_node(current_layers.get_target_map_layer())
-			_show_layer_name_panel_popup(layer.layer_name, layer_button)
-		else:
-			current_layers.set_target_map_layer(layer_name)
-			emit_signal("control_event", {
-				"type": EditorEvents.SELECT_MAP_LAYER,
-				"layer_name": layer_name
-			})
-			_render()
-	elif show_layer_type == "art":
-		if current_layers.get_target_art_layer() == layer_name:
-			var layer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
-			_show_layer_name_panel_popup(layer.layer_name, layer_button)
-		else:
-			current_layers.set_target_art_layer(layer_name)
-			emit_signal("control_event", {
-				"type": EditorEvents.SELECT_ART_LAYER,
-				"layer_name": layer_name
-			})
-			_render()
+	if active:
+		if show_layer_type == "blocks":
+			if current_layers.get_target_map_layer() == layer_name:
+				var layer = current_layers.map_layers.get_node(current_layers.get_target_map_layer())
+				_show_layer_name_panel_popup(layer.layer_name, layer_button)
+			else:
+				current_layers.set_target_map_layer(layer_name)
+				emit_signal("control_event", {
+					"type": EditorEvents.SELECT_MAP_LAYER,
+					"layer_name": layer_name
+				})
+				_render()
+		elif show_layer_type == "art":
+			if current_layers.get_target_art_layer() == layer_name:
+				var layer = current_layers.art_layers.get_node(current_layers.get_target_art_layer())
+				_show_layer_name_panel_popup(layer.layer_name, layer_button)
+			else:
+				current_layers.set_target_art_layer(layer_name)
+				emit_signal("control_event", {
+					"type": EditorEvents.SELECT_ART_LAYER,
+					"layer_name": layer_name
+				})
+				_render()
 
 
 func _z_axis_change(new_z_axis: int):
-	if show_layer_type == "blocks" and new_z_axis != current_layers.map_layers.get_node(current_layers.get_target_map_layer()).z_axis:
-		emit_signal("editor_event", {
-			"type": EditorEvents.SET_MAP_LAYER_Z_AXIS,
-			"layer_name": current_layers.get_target_map_layer(),
-			"z_axis": new_z_axis
-		})
-	elif show_layer_type == "art" and new_z_axis != current_layers.art_layers.get_node(current_layers.get_target_art_layer()).z_axis:
-		emit_signal("editor_event", {
-			"type": EditorEvents.SET_ART_LAYER_Z_AXIS,
-			"layer_name": current_layers.get_target_art_layer(),
-			"z_axis": new_z_axis
-		})
+	if active:
+		if show_layer_type == "blocks" and new_z_axis != current_layers.map_layers.get_node(current_layers.get_target_map_layer()).z_axis:
+			emit_signal("editor_event", {
+				"type": EditorEvents.SET_MAP_LAYER_Z_AXIS,
+				"layer_name": current_layers.get_target_map_layer(),
+				"z_axis": new_z_axis
+			})
+		elif show_layer_type == "art" and new_z_axis != current_layers.art_layers.get_node(current_layers.get_target_art_layer()).z_axis:
+			emit_signal("editor_event", {
+				"type": EditorEvents.SET_ART_LAYER_Z_AXIS,
+				"layer_name": current_layers.get_target_art_layer(),
+				"z_axis": new_z_axis
+			})
 
 
 func _depth_change(new_depth: float):
-	if show_layer_type == "art" and new_depth != current_layers.art_layers.get_node(current_layers.get_target_art_layer()).depth:
-		emit_signal("editor_event", {
-			"type": EditorEvents.SET_ART_LAYER_DEPTH,
-			"layer_name": current_layers.get_target_art_layer(),
-			"depth": new_depth
-		})
+	if active:
+		if show_layer_type == "art" and new_depth != current_layers.art_layers.get_node(current_layers.get_target_art_layer()).depth:
+			emit_signal("editor_event", {
+				"type": EditorEvents.SET_ART_LAYER_DEPTH,
+				"layer_name": current_layers.get_target_art_layer(),
+				"depth": new_depth
+			})
 
 
 func _rotation_change(new_rotation: int):
-	if show_layer_type == "blocks" and new_rotation != current_layers.map_layers.get_node(current_layers.get_target_map_layer()).tile_map_rotation:
-		emit_signal("editor_event", {
-			"type": EditorEvents.SET_MAP_LAYER_ROTATION,
-			"layer_name": current_layers.get_target_map_layer(),
-			"rotation": new_rotation
-		})
-	elif show_layer_type == "art" and new_rotation != current_layers.art_layers.get_node(current_layers.get_target_art_layer()).art_rotation:
-		emit_signal("editor_event", {
-			"type": EditorEvents.SET_ART_LAYER_ROTATION,
-			"layer_name": current_layers.get_target_art_layer(),
-			"rotation": int(new_rotation)
-		})
+	if active:
+		if show_layer_type == "blocks" and new_rotation != current_layers.map_layers.get_node(current_layers.get_target_map_layer()).tile_map_rotation:
+			emit_signal("editor_event", {
+				"type": EditorEvents.SET_MAP_LAYER_ROTATION,
+				"layer_name": current_layers.get_target_map_layer(),
+				"rotation": new_rotation
+			})
+		elif show_layer_type == "art" and new_rotation != current_layers.art_layers.get_node(current_layers.get_target_art_layer()).art_rotation:
+			emit_signal("editor_event", {
+				"type": EditorEvents.SET_ART_LAYER_ROTATION,
+				"layer_name": current_layers.get_target_art_layer(),
+				"rotation": int(new_rotation)
+			})
 
 
 func _alpha_change(new_alpha: int):
-	if show_layer_type == "art" and new_alpha != current_layers.art_layers.get_node(current_layers.get_target_art_layer()).alpha:
-		emit_signal("editor_event", {
-			"type": EditorEvents.SET_ART_LAYER_ALPHA,
-			"layer_name": current_layers.get_target_art_layer(),
-			"alpha": new_alpha
-		})
+	if active:
+		if show_layer_type == "art" and new_alpha != current_layers.art_layers.get_node(current_layers.get_target_art_layer()).alpha:
+			emit_signal("editor_event", {
+				"type": EditorEvents.SET_ART_LAYER_ALPHA,
+				"layer_name": current_layers.get_target_art_layer(),
+				"alpha": new_alpha
+			})
 
 
 func _anchor_x_change(new_anchor_x: float):
@@ -411,66 +436,70 @@ func _anchor_y_change(new_anchor_y: float):
 
 
 func _anchor_change(new_anchor: Vector2):
-	if show_layer_type == "blocks" and new_anchor != current_layers.map_layers.get_node(current_layers.get_target_map_layer()).anchor:
-		emit_signal("editor_event", {
-			"type": EditorEvents.SET_MAP_LAYER_ANCHOR,
-			"layer_name": current_layers.get_target_map_layer(),
-			"anchor": {"x": new_anchor.x, "y": new_anchor.y}
-		})
-	elif show_layer_type == "art" and new_anchor != current_layers.art_layers.get_node(current_layers.get_target_art_layer()).anchor:
-		emit_signal("editor_event", {
-			"type": EditorEvents.SET_ART_LAYER_ANCHOR,
-			"layer_name": current_layers.get_target_art_layer(),
-			"anchor": {"x": new_anchor.x, "y": new_anchor.y}
-		})
+	if active:
+		if show_layer_type == "blocks" and new_anchor != current_layers.map_layers.get_node(current_layers.get_target_map_layer()).anchor:
+			emit_signal("editor_event", {
+				"type": EditorEvents.SET_MAP_LAYER_ANCHOR,
+				"layer_name": current_layers.get_target_map_layer(),
+				"anchor": {"x": new_anchor.x, "y": new_anchor.y}
+			})
+		elif show_layer_type == "art" and new_anchor != current_layers.art_layers.get_node(current_layers.get_target_art_layer()).anchor:
+			emit_signal("editor_event", {
+				"type": EditorEvents.SET_ART_LAYER_ANCHOR,
+				"layer_name": current_layers.get_target_art_layer(),
+				"anchor": {"x": new_anchor.x, "y": new_anchor.y}
+			})
 
 
 func _set_layer_name(new_layer_name: String):
-	if show_layer_type == "blocks" and current_layers.map_layers.get_node(current_layers.get_target_map_layer()).layer_name != new_layer_name:
-		emit_signal("editor_event", {
-			"type": EditorEvents.RENAME_MAP_LAYER,
-			"layer_name": current_layers.get_target_map_layer(),
-			"new_layer_name": new_layer_name
-		})
-		_render()
-	elif show_layer_type == "art" and current_layers.art_layers.get_node(current_layers.get_target_art_layer()).layer_name != new_layer_name:
-		emit_signal("editor_event", {
-			"type": EditorEvents.RENAME_ART_LAYER,
-			"layer_name": current_layers.get_target_art_layer(),
-			"new_layer_name": new_layer_name
-		})
-		_render()
+	if active:
+		if show_layer_type == "blocks" and current_layers.map_layers.get_node(current_layers.get_target_map_layer()).layer_name != new_layer_name:
+			emit_signal("editor_event", {
+				"type": EditorEvents.RENAME_MAP_LAYER,
+				"layer_name": current_layers.get_target_map_layer(),
+				"new_layer_name": new_layer_name
+			})
+			_render()
+		elif show_layer_type == "art" and current_layers.art_layers.get_node(current_layers.get_target_art_layer()).layer_name != new_layer_name:
+			emit_signal("editor_event", {
+				"type": EditorEvents.RENAME_ART_LAYER,
+				"layer_name": current_layers.get_target_art_layer(),
+				"new_layer_name": new_layer_name
+			})
+			_render()
 
 
 func _maybe_enable_block_effect(button_index: int, block_effect_key: String):
-	if block_effect_settings.get_child(button_index).button_pressed:
-		block_effects[block_effect_key] = true
-	else:
-		block_effects[block_effect_key] = false
-	var block_effects_keys = block_effects.keys()
-	var enabled_block_effects = {}
-	for key in block_effects_keys:
-		if block_effects[key] == true:
-			enabled_block_effects.get_or_add(key, block_effects[key])
-	emit_signal("editor_event", {
-		"type": EditorEvents.SET_ART_LAYER_BLOCK_EFFECTS,
-		"layer_name": current_layers.get_target_art_layer(),
-		"block_effect_settings": enabled_block_effects
-	})
+	if active:
+		if block_effect_settings.get_child(button_index).button_pressed:
+			block_effects[block_effect_key] = true
+		else:
+			block_effects[block_effect_key] = false
+		var block_effects_keys = block_effects.keys()
+		var enabled_block_effects = {}
+		for key in block_effects_keys:
+			if block_effects[key] == true:
+				enabled_block_effects.get_or_add(key, block_effects[key])
+		emit_signal("editor_event", {
+			"type": EditorEvents.SET_ART_LAYER_BLOCK_EFFECTS,
+			"layer_name": current_layers.get_target_art_layer(),
+			"block_effect_settings": enabled_block_effects
+		})
 
 
 func _z_index_change(new_z_index: int):
-	if current_editor is LevelEditor and show_layer_type == "blocks" and current_layers.map_layers.get_node(current_layers.get_target_map_layer()).z_index != new_z_index:
-		emit_signal("editor_event", {
-			"type": EditorEvents.SET_MAP_LAYER_Z_INDEX,
-			"layer_name": current_layers.get_target_map_layer(),
-			"z_index": new_z_index
-		})
-		_render()
-	elif current_editor is LevelEditor and show_layer_type == "art" and current_layers.art_layers.get_node(current_layers.get_target_art_layer()).z_index != new_z_index:
-		emit_signal("editor_event", {
-			"type": EditorEvents.SET_ART_LAYER_Z_INDEX,
-			"layer_name": current_layers.get_target_art_layer(),
-			"z_index": new_z_index
-		})
-		_render()
+	if active:
+		if current_editor is LevelEditor and show_layer_type == "blocks" and current_layers.map_layers.get_node(current_layers.get_target_map_layer()).z_index != new_z_index:
+			emit_signal("editor_event", {
+				"type": EditorEvents.SET_MAP_LAYER_Z_INDEX,
+				"layer_name": current_layers.get_target_map_layer(),
+				"z_index": new_z_index
+			})
+			_render()
+		elif current_editor is LevelEditor and show_layer_type == "art" and current_layers.art_layers.get_node(current_layers.get_target_art_layer()).z_index != new_z_index:
+			emit_signal("editor_event", {
+				"type": EditorEvents.SET_ART_LAYER_Z_INDEX,
+				"layer_name": current_layers.get_target_art_layer(),
+				"z_index": new_z_index
+			})
+			_render()

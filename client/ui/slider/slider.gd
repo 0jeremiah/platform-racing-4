@@ -2,7 +2,7 @@ extends Control
 
 signal set_new_slider_value
 
-@onready var slider_line_edit = $SliderLineEdit
+@onready var slider_box = $SliderBox
 @onready var slider = $Slider
 @onready var ok_button = $OKButton
 var slider_value = 10
@@ -11,10 +11,10 @@ var is_int: bool = true
 
 
 func _ready() -> void:
-	slider_line_edit.text_changed.connect(_set_size_value)
+	slider_box.return_line.connect(_set_size_value)
 	slider.value_changed.connect(_set_size_value)
-	slider_line_edit.text = str(slider_value)
-	slider.value = slider_value
+	slider.set_value_no_signal(slider_value)
+	slider_box.init("int" if is_int else "float", str(slider_value), slider.min_value, slider.max_value)
 	ok_button.pressed.connect(_set_new_size_value.bind(true))
 
 
@@ -27,36 +27,18 @@ func init(init_dictionary: Dictionary):
 	if "max_value" in init_dictionary and (init_dictionary.max_value is float or init_dictionary.max_value is int):
 		slider.max_value = float(init_dictionary.max_value)
 	if "current_value" in init_dictionary and (init_dictionary.current_value is float or init_dictionary.current_value is int):
-		_set_size_value(float(init_dictionary.current_value), is_int)
+		slider.set_value_no_signal(float(init_dictionary.current_value))
+		slider_value = slider.value
+	slider_box.init("int" if is_int else "float", str(slider_value), slider.min_value, slider.max_value)
+	slider_box._update_text(str(int(slider_value) if is_int else slider_value))
 
 
 func _set_size_value(new_size: float, send_signal: bool = true, close_slider_popup: bool = false):
-	var compatible_new_size = new_size
-	if is_int:
-		compatible_new_size = int(compatible_new_size)
-	var new_size_string = str(compatible_new_size)
-	var min_value = slider.min_value if !is_int else int(slider.min_value)
-	var max_value = slider.max_value if !is_int else int(slider.max_value)
-	var cursor_position = slider_line_edit.get_caret_column()
-	if !new_size_string.is_empty() and (new_size_string.is_valid_float() or new_size_string.is_valid_int()):
-		if (compatible_new_size >= min_value and compatible_new_size <= max_value):
-			slider_value = compatible_new_size if compatible_new_size is float else float(compatible_new_size)
-		elif compatible_new_size > max_value:
-			slider_value = max_value if max_value is float else float(max_value)
-		else:
-			slider_value = min_value if min_value is float else float(min_value)
-	elif old_size_box_text and (old_size_box_text.is_valid_float() or old_size_box_text.is_valid_int()):
-		slider_value = float(old_size_box_text)
-	elif slider_value > max_value:
-		slider_value = float(max_value)
-	else:
-		slider_value = float(min_value)
+	slider.set_value_no_signal(new_size)
 	if send_signal:
 		_set_new_size_value(close_slider_popup)
-	slider_line_edit.text = str(slider_value)
-	slider.value = slider_value
-	old_size_box_text = str(slider.value)
-	slider_line_edit.caret_column = cursor_position
+	slider_value = slider.value
+	slider_box._update_text(str(int(slider_value) if is_int else slider_value))
 
 
 func _set_new_size_value(close_slider_popup: bool = false):

@@ -52,6 +52,7 @@ func init() -> void:
 
 
 func deactivate():
+	layer_panel.deactivate()
 	active = false
 
 
@@ -61,8 +62,7 @@ func activate():
 		"tool": "blocks"
 	})
 	active = true
-	if layer_panel.current_layers != null and layer_panel.current_editor != null:
-		layer_panel._render()
+	layer_panel.activate()
 
 
 func _process(_delta: float) -> void:
