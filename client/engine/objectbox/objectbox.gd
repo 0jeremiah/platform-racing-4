@@ -37,7 +37,7 @@ var current_layers = null
 var layer_scale = 1.0
 var layer_depth = 1.0
 var layer_rotation = 0.0
-var layer_pivot = Vector2(0.0, 0.0)
+var layer_anchor = Vector2(0.0, 0.0)
 var layer_offset_transform_position = Vector2(0.0, 0.0)
 
 
@@ -70,18 +70,18 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	layer_scale = 1.0
 	layer_rotation = 0.0
-	layer_pivot = Vector2(0.0, 0.0)
+	layer_anchor = Vector2(0.0, 0.0)
 	layer_offset_transform_position = Vector2(0.0, 0.0)
 	if object_info.layer and (object_info.layer is MapLayer or object_info.layer is ArtLayer):
 		if object_info.layer is MapLayer:
 			layer_scale = object_info.layer.get_layer_scale()
 			layer_rotation = object_info.layer.tile_map_rotation
-			layer_pivot = object_info.layer.anchor
+			layer_anchor = object_info.layer.anchor
 		elif object_info.layer is ArtLayer:
 			layer_scale = object_info.layer.get_layer_scale()
 			layer_depth = object_info.layer.get_layer_depth()
 			layer_rotation = object_info.layer.art_rotation
-			layer_pivot = object_info.layer.anchor
+			layer_anchor = object_info.layer.anchor
 			layer_offset_transform_position = object_info.layer.offset_transform_position
 	var camera = get_viewport().get_camera_2d()
 	if camera:
@@ -94,7 +94,7 @@ func _physics_process(_delta: float) -> void:
 		if mode == "resize" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			var safe_scale_x = 1.0 if scaler.scale.x == 0.0 else scaler.scale.x
 			var safe_scale_y = 1.0 if scaler.scale.y == 0.0 else scaler.scale.y
-			var mouse_difference = object_info.layer.get_local_mouse_position() - old_mouse_position
+			var mouse_difference = object_info.layer.get_local_mouse_position().rotated(deg_to_rad(-layer_rotation)) - old_mouse_position
 			var new_scale_x: float = 0.0000000001
 			if (mouse_difference.x + (object_info.size.x * old_scale.x)) / (object_info.size.x * old_scale.x) != 0.0:
 				new_scale_x = (mouse_difference.x + (object_info.size.x * old_scale.x)) / (object_info.size.x * old_scale.x)
@@ -113,7 +113,7 @@ func _physics_process(_delta: float) -> void:
 			object_info.node.self_modulate.a = 0.75
 			grab_focus()
 		elif mode == "move" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			var mouse_position = Vector2(0.0, 0.0) if object_info.layer == null else object_info.layer.get_local_mouse_position() * layer_scale
+			var mouse_position = Vector2(0.0, 0.0) if object_info.layer == null else object_info.layer.get_local_mouse_position().rotated(deg_to_rad(-layer_rotation)) * layer_scale
 			var safe_scale_x = 1.0 if scaler.scale.x == 0.0 else scaler.scale.x
 			var safe_scale_y = 1.0 if scaler.scale.y == 0.0 else scaler.scale.y
 			var position_x: float = mouse_position.x - old_mouse_position.x
@@ -290,7 +290,7 @@ func process_buttons() -> void:
 func move_object() -> void:
 	if (object_info.type == "stamp" or object_info.type == "text") and mode != "move" and object_info.node:
 		old_position = object_info.position
-		old_mouse_position = Vector2(0.0, 0.0) if object_info.layer == null else object_info.layer.get_local_mouse_position() * layer_scale
+		old_mouse_position = Vector2(0.0, 0.0) if object_info.layer == null else object_info.layer.get_local_mouse_position().rotated(deg_to_rad(-layer_rotation)) * layer_scale
 		select_rect.visible = false
 		buttons.visible = false
 		mode = "move"
@@ -305,7 +305,7 @@ func delete_object():
 func resize_object() -> void:
 	if (object_info.type == "stamp" or object_info.type == "text") and mode != "resize" and object_info.node:
 		old_scale = object_info.scale
-		old_mouse_position = object_info.layer.get_local_mouse_position()
+		old_mouse_position = object_info.layer.get_local_mouse_position().rotated(deg_to_rad(-layer_rotation))
 		select_rect.visible = false
 		buttons.visible = false
 		move_button.visible = false
@@ -387,7 +387,9 @@ func update_object_box():
 	positioner.position = (calculated_position + ((calculated_position - (calculated_position - safe_depth_position)) / scaler.scale)).rotated(deg_to_rad(layer_rotation))
 	move_button.position = Vector2.ZERO
 	positioner.rotation = deg_to_rad(object_info.rotation) + deg_to_rad(layer_rotation)
+	positioner.pivot_offset = layer_anchor
 	buttons.rotation = deg_to_rad(object_info.rotation) + deg_to_rad(layer_rotation)
+	buttons.pivot_offset = layer_anchor
 	if object_info.node:
 		object_info.node.visible = true
 		object_info.node.self_modulate.a = 1
