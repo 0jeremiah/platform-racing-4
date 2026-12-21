@@ -164,7 +164,7 @@ func _on_editor_event(event: Dictionary) -> void:
 		stamp.set_stamp_rotation(event.rotation)
 	
 	if event.type == EditorEvents.DELETE_STAMP:
-		var layer = current_layers.art_layers.get_node(event.layer_name).get_child(0)
+		var layer = current_layers.art_layers.get_node(event.layer_name)
 		layer.delete_stamp(event.stamp_name)
 	
 	if event.type == EditorEvents.RENAME_MAP_LAYER:

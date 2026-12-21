@@ -11,14 +11,14 @@ script = ExtResource("1_ichmj")
 [node name="LinesContainer" type="Control" parent="." unique_id=1207253757]
 anchors_preset = 0
 
-[node name="Lines" type="Node2D" parent="LinesContainer" unique_id=1153959989]
+[node name="Lines" type="CanvasGroup" parent="LinesContainer" unique_id=1408712378]
 
 [node name="StampsContainer" type="Control" parent="." unique_id=1906271399]
 anchors_preset = 0
 
-[node name="Stamps" type="Node2D" parent="StampsContainer" unique_id=1064662580]
+[node name="Stamps" type="Node2D" parent="StampsContainer" unique_id=1013903677]
 
 [node name="TextsContainer" type="Control" parent="." unique_id=606070480]
 anchors_preset = 0
 
-[node name="Texts" type="Node2D" parent="TextsContainer" unique_id=84013323]
+[node name="Texts" type="Node2D" parent="TextsContainer" unique_id=1155217552]

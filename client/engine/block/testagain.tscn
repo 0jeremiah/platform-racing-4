@@ -23,22 +23,6 @@ script = ExtResource("2_g5nxc")
 [node name="Eraser" type="Node2D" parent="SubViewportContainer/SubViewport" unique_id=853756489]
 script = ExtResource("2_g5nxc")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=828014711]
-visible = false
-offset_left = 378.0
-offset_top = 221.0
-offset_right = 794.0
-offset_bottom = 261.0
-color = Color(1, 1, 1, 0.3372549)
-
-[node name="ColorRect2" type="ColorRect" parent="." unique_id=238425102]
-visible = false
-offset_left = 464.0
-offset_top = 241.0
-offset_right = 880.0
-offset_bottom = 281.0
-color = Color(1, 1, 1, 0.3372549)
-
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1316507720]
 visible = false
 texture = ExtResource("3_g5nxc")
@@ -51,11 +35,3 @@ visible = false
 offset_right = 550.0
 offset_bottom = 400.0
 color = Color(0.8784314, 0.78431374, 0.72156864, 0.49803922)
-
-[node name="Line2D" type="Line2D" parent="." unique_id=2124695427]
-points = PackedVector2Array(207, 122, 410, 108)
-width = 1.0
-joint_mode = 2
-begin_cap_mode = 2
-end_cap_mode = 2
-antialiased = true
