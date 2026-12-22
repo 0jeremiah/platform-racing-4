@@ -71,7 +71,7 @@ func _ready():
 		level = LevelEditor.current_level
 		_load_level(LevelEditor.current_level)
 	else:
-		var saved_level = FileManager.load_level_from_folder()
+		var saved_level = FileManager.load_from_folder("level")
 		if saved_level:
 			level = saved_level
 			_load_level(saved_level)
@@ -148,32 +148,32 @@ func _on_export_pressed():
 
 func _on_block_editor_pressed():
 	LevelEditor.current_level = level_manager.encode_level()
-	#FileManager.save_level_to_file(LevelEditor.current_level, current_level_name)
+	#FileManager.save_to_file("level", LevelEditor.current_level, current_level_name)
 	await Main.set_scene(Main.BLOCK_EDITOR)
 
 
 func _on_back_pressed():
 	LevelEditor.current_level = level_manager.encode_level()
-	#FileManager.save_level_to_file(LevelEditor.current_level, current_level_name)
+	#FileManager.save_to_file("level", LevelEditor.current_level, current_level_name)
 	await Main.set_scene(Main.TITLE)
 
 
 func _on_test_pressed():
 	LevelEditor.current_level = level_manager.encode_level()
-	#FileManager.save_level_to_file(LevelEditor.current_level, current_level_name)
+	#FileManager.save_to_file("level", LevelEditor.current_level, current_level_name)
 	Main.set_scene(Main.TESTER, {"level": LevelEditor.current_level})
 
 
-func _on_level_load(level_folder = current_level_folder, level_name = "", level_description = ""):
+func _on_level_load(level_folder = current_level_folder, level_name = "", level_comment = ""):
 	editor_menu.disable_editing()
-	FileManager.set_current_level_folder(level_folder)
-	FileManager.set_current_level_name(level_name)
-	FileManager.set_current_level_description(level_description)
+	FileManager.set_current_folder("level", level_folder)
+	FileManager.set_current_name("level", level_name)
+	FileManager.set_current_comment("level", level_comment)
 	level_manager.clear()
 	var selected_level = default_level
 	if (level_folder != ""):
-		var loaded_level = FileManager.load_level_from_folder(level_folder)
-		if loaded_level != "":
+		var loaded_level = FileManager.load_from_folder("level", level_folder)
+		if !loaded_level.is_empty():
 			selected_level = loaded_level
 	LevelEditor.current_level = selected_level
 	await get_tree().create_timer(0.1).timeout
@@ -182,9 +182,9 @@ func _on_level_load(level_folder = current_level_folder, level_name = "", level_
 
 func _on_request_editor_load():
 	editor_menu.disable_editing()
-	FileManager.set_current_level_folder("")
-	FileManager.set_current_level_name("")
-	FileManager.set_current_level_description("")
+	FileManager.set_current_folder("level", "")
+	FileManager.set_current_name("level", "")
+	FileManager.set_current_comment("level", "")
 	level_manager.clear()
 	await get_tree().create_timer(0.1).timeout
 	_load_level(LevelEditor.current_level)

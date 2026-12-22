@@ -25,7 +25,7 @@ func init(init_params: Dictionary):
 func _load():
 	var load_params = load_node.get_load_params()
 	if load_func is Callable:
-		load_func.call(load_params.folder, load_params.title, load_params.description)
+		load_func.call(load_params.folder, load_params.title, load_params.comment)
 	queue_free()
 
 

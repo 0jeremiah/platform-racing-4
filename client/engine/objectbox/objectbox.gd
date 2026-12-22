@@ -6,7 +6,7 @@ signal object_resized
 signal object_text_edited
 signal object_settings_changed
 
-#@onready var localizer = $Localizer
+@onready var localizer = $Localizer
 @onready var gui_touchbox = $GUITouchbox # is here so cursor touches gui and doesn't act weird.
 @onready var scaler = $Scaler
 @onready var positioner = $Scaler/Positioner
@@ -314,9 +314,11 @@ func resize_object() -> void:
 
 func show_object_settings():
 	if object_info.settings != null and settings_popup_script != null:
-		var viewport_position = Vector2(0.0, 0.0) if object_info.layer == null or object_info.layer.get_viewport() == null or object_info.layer.get_viewport().get_parent() is not SubViewportContainer else object_info.layer.get_viewport().get_parent().position
+		var screen_center_position = Vector2(0.0, 0.0) if get_viewport() == null or get_viewport().get_camera_2d() else get_viewport().get_camera_2d().get_screen_center_position()
+		var viewport_position = Vector2(0.0, 0.0) if object_info.layer == null or object_info.layer.get_viewport() == null or object_info.layer.get_viewport().get_parent() is not SubViewportContainer else object_info.layer.get_viewport().get_parent().global_position
 		var settings_button = buttons.get_node_or_null("SettingsButton")
-		settings_popup_init_params["popup_global_position"] = -viewport_position if settings_button == null else (settings_button.global_position + Vector2(10.0 if settings_button == null else settings_button.size.x + 10.0, 0.0)) - viewport_position
+		var test = settings_button.global_position
+		settings_popup_init_params["popup_global_position"] = ((positioner.global_position + settings_button.position) - viewport_position) + Vector2(10.0 if settings_button == null else settings_button.size.x + 10.0, 0.0)
 		PopupManager.add_custom_popup(settings_popup_script, settings_popup_init_params, get_parent().get_parent())
 
 
