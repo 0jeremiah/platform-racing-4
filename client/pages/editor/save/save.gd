@@ -7,8 +7,6 @@ extends Control
 @onready var publish_check_box = $PublishCheckBox
 #@onready var http_request = $HTTPRequest
 
-var current_data: Dictionary
-
 var mode = "level"
 var is_publish = true
 
@@ -17,7 +15,7 @@ func _ready():
 	publish_check_box.pressed.connect(_maybe_publish)
 
 
-func init(new_mode: String, new_current_data: Dictionary) -> void:
+func init(new_mode: String) -> void:
 	publish_check_box.visible = false
 	publish_notice_label.visible = false
 	size = Vector2(400, comment_box.position.y + comment_box.size.y)
@@ -26,7 +24,6 @@ func init(new_mode: String, new_current_data: Dictionary) -> void:
 		save_label.text = "-- Save Level --"
 		title_box.text = FileManager.get_current_name_and_comment("level").title
 		comment_box.text = FileManager.get_current_name_and_comment("level").comment
-		current_data = new_current_data
 		publish_check_box.visible = true
 		publish_check_box.position.y = comment_box.position.y + comment_box.size.y + 10
 		publish_notice_label.visible = true
@@ -39,7 +36,6 @@ func init(new_mode: String, new_current_data: Dictionary) -> void:
 		save_label.text = "-- Save Block --"
 		title_box.text = FileManager.get_current_name_and_comment("block").title
 		comment_box.text = FileManager.get_current_name_and_comment("block").comment
-		current_data = new_current_data
 		publish_notice_label.visible = true
 		publish_notice_label.position.y = comment_box.position.y + comment_box.size.y + 10
 		size.y = publish_notice_label.position.y + publish_notice_label.size.y
@@ -47,6 +43,11 @@ func init(new_mode: String, new_current_data: Dictionary) -> void:
 
 func _maybe_publish() -> void:
 	is_publish = publish_check_box.button_pressed
+
+
+func get_save_title_and_comment() -> Dictionary:
+	return {"title": title_box.text, "comment": comment_box.text}
+
 
 # Move this to level editor.
 #func _save_pressed(current_level: Dictionary):

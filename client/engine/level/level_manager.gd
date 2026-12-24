@@ -15,6 +15,8 @@ static var objective = "objective"
 static var mimic_attack = "mimicAttack"
 static var roguelike = "roguelike"
 
+var title = ""
+var comment = ""
 var level_type: String = race
 var time: int = 120
 var gravity: float = 1.0
@@ -201,6 +203,10 @@ func _on_control_event(event: Dictionary):
 
 
 func set_settings(new_settings: Dictionary):
+	if new_settings.has("title"):
+		title = new_settings.title
+	if new_settings.has("comment"):
+		comment = new_settings.comment
 	if new_settings.has("bg"):
 		background_id = new_settings.bg
 	if new_settings.has("fade_color"):

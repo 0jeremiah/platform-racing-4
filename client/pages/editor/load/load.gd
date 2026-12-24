@@ -1,68 +1,47 @@
 extends Control
 
 const LEVEL_ROW = preload("res://pages/editor/load/level_row.tscn")
+const BLOCK_BUTTON = preload("res://blocks/block_button.tscn")
 var selected_folder = ""
 var selected_title = ""
 var selected_comment = ""
 
-var mode = "level"
+var mode = ""
 
-@onready var levels = $Levels
-@onready var levels_holder = $Levels/LevelsContainer/LevelsHolder
+@onready var load_label = $LoadLabel
+@onready var load_lister = $LoadLister
+
+
+func _ready() -> void:
+	load_lister.load_info_clicked.connect(_click_load_info)
+	load_lister.load_info_selected.connect(_select_load_info)
+	load_lister.resized.connect(_change_size)
 
 
 func init(new_mode: String):
 	mode = new_mode
-	render()
+	load_lister.init(mode)
+	match mode:
+		"level": load_label.text = "-- Load Level --"
+		"block": load_label.text = "-- Load Block --"
+		_: load_label.text = "-- Load --"
 
 
-func render() -> void:
-	levels.visible = false
-	clear()
-	
-	if mode == "level":
-		var save_level_array = FileManager.list_saved_files("level")
-		for level_info in save_level_array:
-			var row = LEVEL_ROW.instantiate()
-			#row.position.y = levels_holder.get_child_count() * 50
-			row.get_node("LevelLabel").text = level_info.title
-			if level_info.comment != "":
-				row.get_node("DescriptionLabel").text = level_info.comment
-			else:
-				row.get_node("DescriptionLabel").text = ""
-			levels_holder.add_child(row)
-			var button = row.get_node("Button")
-			button.pressed.connect(_row_pressed.bind(level_info))
-			#if FileManager.get_current_folder("level") == level_info.folder:
-				#button.button_pressed = true
-			levels.visible = true
-
-
-func clear() -> void:
-	for child in levels_holder.get_children():
-		child.queue_free()
-
-
-#func _delete_pressed(load_info: Dictionary):
-	#if selected_level == "":
-		#return
-		#
-	#FileManager.delete_level(load_info.folder)
-	#for child in row_holder.get_children():
-		#var label = child.get_node("LevelLabel")
-		#if label.text == selected_level:
-			#child.queue_free()
-			#break
-			#
-	#selected_level = ""
-	#selected_description = ""
-
-
-func _row_pressed(load_info: Dictionary):
-	selected_folder = load_info.folder
-	selected_title = load_info.title
-	selected_comment = load_info.comment
+func _change_size() -> void:
+	load_label.size.x = load_lister.size.x
+	size = Vector2(load_lister.size.x, load_lister.position.y + load_lister.size.y)
+	load_lister.resized.disconnect(_change_size)
 
 
 func get_load_params() -> Dictionary:
 	return {"folder": selected_folder, "title": selected_title, "comment": selected_comment}
+
+
+func _click_load_info(load_info: Dictionary) -> void:
+	pass
+
+
+func _select_load_info(load_info: Dictionary) -> void:
+	selected_folder = load_info.folder
+	selected_title = load_info.title
+	selected_comment = load_info.comment

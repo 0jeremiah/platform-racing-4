@@ -5,6 +5,7 @@ var expire_time: int = 0
 var total_results: int = 0
 var list: Array = []
 
+
 static func get_from_cache(cache_name: String, start_from: int, total: int) -> Dictionary:
 	var count: int = 0
 	var current_cache = null
@@ -54,6 +55,10 @@ static func save_to_cache(cache_name: String, time_before_expire: int, start_fro
 		current_cache = cache_list.get(count - start_from)
 		if current_cache == null:
 			current_cache = {}
+			current_cache["empty"] = true
+		if current_cache is not Dictionary:
+			PopupManager.add_message_popup("ListCache::save_to_cache - 'current_cache' is not a Dictionary.\n\nBecause 'current_cache' is not a Dictionary, we can't assign keys to it and Godot would throw an 'invalid assignment of property or key' error had this error not happened.\n\nListCache's 'save_to_cache' function will now stop and saved caches may be inaccurate now. Have a nice day.")
+			return
 		current_cache["expire_time"] = new_expire_time
 		if selected_cache.list.size() < count + 1:
 			selected_cache.list.resize(count + 1)

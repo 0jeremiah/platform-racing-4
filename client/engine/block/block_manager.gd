@@ -193,13 +193,13 @@ static func _build_block_lookup(configs: Array) -> void:
 static func _load_custom_block_image(custom_image_dictionary: Dictionary) -> Image:
 	# Loads compressed image using these variables and shows the notfound block graphic if it can't.
 	var image = null
-	var needed_variables = ["buffer_size", "size", "format", "has_mipmaps", "compressed_image"]
+	var needed_variables = ["width", "height", "use_mipmaps", "format", "data"]
 	var missing_variables = []
 	for needed_variable in needed_variables:
 		if !custom_image_dictionary.has(needed_variable):
 			missing_variables.append(needed_variable)
 	if missing_variables.is_empty():
-		image = Image.create_from_data(custom_image_dictionary.size.x, custom_image_dictionary.size.y, custom_image_dictionary.has_mipmaps, custom_image_dictionary.format, custom_image_dictionary.compressed_image.decompress(custom_image_dictionary.buffer_size, 3))
+		image = Image.create_from_data(custom_image_dictionary.width, custom_image_dictionary.height, custom_image_dictionary.use_mipmaps, custom_image_dictionary.format, PackedByteArray(Array(custom_image_dictionary.data.split(", "))))
 	else:
 		push_warning("Couldn't load block image. :(")
 		image = Image.load_from_file("res://blocks/notfoundblock.png")

@@ -3,17 +3,17 @@ class_name BlockEncoder
 
 
 func encode(block_settings: ConfigurableBlockSettings, block_layers: Node2D) -> Dictionary:
+	var block_image = block_layers.art_layers_viewport.get_texture().get_image()
 	var block = {
-		"title": BlockEditor.current_block_name,
-		"description": BlockEditor.current_block_description,
+		"title": block_settings.title,
+		"comment": block_settings.comment,
 		"settings": block_settings.export_settings(),
 		"custom_image": {
-			"buffer_size" = block_layers.art_layers_viewport.get_texture().get_image().get_data().size(),
-			"width" = block_layers.art_layers_viewport.get_texture().get_image().get_width(),
-			"height" = block_layers.art_layers_viewport.get_texture().get_image().get_height(),
-			"format" = block_layers.art_layers_viewport.get_texture().get_image().get_format(),
-			"has_mipmaps" = block_layers.art_layers_viewport.get_texture().get_image().has_mipmaps(),
-			"custom_image" = block_layers.art_layers_viewport.get_texture().get_image().get_data().compress(block_layers.art_layers_viewport.get_texture().get_image().get_format()),
+			"width" = block_image.get_width(),
+			"height" = block_image.get_height(),
+			"use_mipmaps" = block_image.has_mipmaps(),
+			"format" = block_image.get_format(),
+			"data" = block_image.get_data(),
 			"art_layers" = []
 		}
 	}

@@ -16,17 +16,22 @@ func _ready() -> void:
 	block_button.pressed.connect(select_block)
 
 
-func init(block_id: String, block_settings: Dictionary):
+func init(block_id: String, block_settings: Dictionary, is_custom_block: bool = false):
 	if block_id in BlockManager._blocks:
 		id = block_id
 		settings = block_settings
 		teleport_block.visible = false
-		block_button.texture_normal = BlockManager.get_block_texture(id)
-		var block_instance = BlockManager._blocks[id]
-		if block_instance.settings.has_side_type(ConfigurableBlockSideSettings.TELEPORT):
-			teleport_block.visible = true
-			teleport_block.texture = BlockManager.get_block_teleport_texture(id)
-			teleport_block.self_modulate = block_instance.settings.teleport_color
+		if !is_custom_block:
+			block_button.texture_normal = BlockManager.get_block_texture(id)
+			var block_instance = BlockManager._blocks[id]
+			if block_instance.settings.has_side_type(ConfigurableBlockSideSettings.TELEPORT):
+				teleport_block.visible = true
+				teleport_block.texture = BlockManager.get_block_teleport_texture(id)
+				teleport_block.self_modulate = block_instance.settings.teleport_color
+
+
+func set_block_texture(texture: Texture):
+	block_button.texture_normal = texture
 
 
 func click_block():

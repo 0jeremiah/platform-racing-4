@@ -106,23 +106,14 @@ func get_json_name(file_name: String) -> String:
 	return "/" + file_name + ".json"
 
 
-func get_current_data(type: String) -> Dictionary:
-	var current_dir = get_current_dir(type)
-	if not FileAccess.file_exists(current_dir):
-		return {}
-
-	var file := FileAccess.open(current_dir, FileAccess.READ)
-	var data: Dictionary = JSON.parse_string(file.get_as_text())
-	return data
-
-
 func list_saved_files(type: String) -> Array:
 	var filenames := []
 	var folder_dir = save_dir + get_folder_dir(type)
 	var file_to_look_for = get_name_for_json_file(type)
 	var dir := DirAccess.open(folder_dir)
 	if dir and dir.dir_exists(folder_dir):
-		var folder_names = DirAccess.get_directories_at(folder_dir)
+		var folder_names = Array(DirAccess.get_directories_at(folder_dir))
+		folder_names.sort_custom(func(a, b): return a.naturalnocasecmp_to(b) > 0)
 		for folder_name in folder_names:
 			var folder = folder_dir + "/" + folder_name
 			if !dir.dir_exists(folder):
@@ -146,8 +137,8 @@ func find_name_for_folder(type: String) -> String:
 	var filenames := []
 	var dir := DirAccess.open(file_directory)
 	if dir and dir.dir_exists(file_directory):
-		filenames = DirAccess.get_files_at(file_directory)
-		file_count = filenames.size()
+		filenames = DirAccess.get_directories_at(file_directory)
+		file_count = filenames.size() + 1
 		if dir.file_exists(file_directory + get_json_name(folder_name + str(file_count))):
 			while dir.file_exists(file_directory + get_json_name(folder_name + str(file_count))):
 				file_count += 1
@@ -171,14 +162,15 @@ func save_to_file(type: String, data: Dictionary, new_name: String, new_descript
 		if info.title == new_name:
 			possible_folder = info.folder
 			break
-	if !possible_folder:
+	if possible_folder == "":
 		possible_folder = find_name_for_folder(type)
 	# save level to disk if we have a level folder name
 	if possible_folder:
 		var save_file_path: String = save_dir + folder_dir + get_folder_name(possible_folder)
 		var file_path: String = save_file_path + file_to_save_to
-		var file := FileAccess.open(file_path, FileAccess.WRITE)
-		# TODO: make folders for any needed blocks and stamps
+		if !DirAccess.dir_exists_absolute(save_file_path):
+			DirAccess.make_dir_absolute(save_file_path)
+		var file := FileAccess.open(file_path, FileAccess.WRITE_READ)
 		if type == "level":
 			var blocks_path: String = save_file_path + "/blocks"
 			var stamps_path: String = save_file_path + "/stamps"
@@ -202,9 +194,19 @@ func save_to_file(type: String, data: Dictionary, new_name: String, new_descript
 
 
 func delete_folder(type: String, folder: String) -> void:
-	var folder_path: String = save_dir + get_folder_dir(type) + get_folder_name(folder)
-	if !DirAccess.dir_exists_absolute(folder_path):
-		DirAccess.remove_absolute(folder_path)
+	var folder_dir: String = save_dir + get_folder_dir(type) + get_folder_name(folder)
+	if DirAccess.dir_exists_absolute(folder_dir):
+		recursive_delete(folder_dir)
+
+
+func recursive_delete(folder_dir: String):
+	var remove_directories = DirAccess.get_directories_at(folder_dir)
+	var remove_files = DirAccess.get_files_at(folder_dir)
+	for remove_file in remove_files:
+		DirAccess.remove_absolute(folder_dir.path_join(remove_file))
+	for remove_directory in remove_directories:
+		recursive_delete(folder_dir.path_join(remove_directory))
+	DirAccess.remove_absolute(folder_dir)
 
 
 func load_from_folder(type: String, folder: String = "") -> Dictionary:

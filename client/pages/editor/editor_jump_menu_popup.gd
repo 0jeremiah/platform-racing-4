@@ -27,9 +27,9 @@ func init(init_params: Dictionary):
 		jump_menu_node.create_separator()
 		if current_editor.has_method("_on_clear_pressed") and current_editor.has_method("_on_confirm_clear"):
 			jump_menu_node.create_button("Clear", Callable(current_editor, "_on_clear_pressed"))
-		if current_editor.has_method("_on_load_pressed"):
+		if current_editor.has_method("_on_load_pressed") and current_editor.has_method("_on_confirm_load"):
 			jump_menu_node.create_button("Load", Callable(current_editor, "_on_load_pressed"))
-		if current_editor.has_method("_on_save_pressed"):
+		if current_editor.has_method("_on_save_pressed") and current_editor.has_method("_on_confirm_save"):
 			jump_menu_node.create_button("Save", Callable(current_editor, "_on_save_pressed"))
 		jump_menu_node.create_separator()
 		if current_editor.has_method("_on_import_pressed"):

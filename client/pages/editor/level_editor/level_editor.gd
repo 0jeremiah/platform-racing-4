@@ -3,9 +3,6 @@ class_name LevelEditor
 
 static var editor_cursors: Node
 static var current_level: Dictionary
-static var current_level_folder: String
-static var current_level_name: String
-static var current_level_description: String
 static var level_editor: Node
 
 @onready var load_popup = preload("res://pages/editor/load_popup.gd")
@@ -24,7 +21,7 @@ static var level_editor: Node
 @onready var editor_menu: Node2D = $UI/EditorMenu
 
 var default_level: Dictionary = {
-	"title": "first",
+	"title": "",
 	"comment": "",
 	"map_layers": [],
 	"art_layers": [],
@@ -67,12 +64,12 @@ func _ready():
 	editor_menu.control_event.connect(_on_control_event)
 	
 	var level = {}
-	if LevelEditor.current_level:
+	if LevelEditor.current_level != null or LevelEditor.current_level != {}:
 		level = LevelEditor.current_level
 		_load_level(LevelEditor.current_level)
 	else:
 		var saved_level = FileManager.load_from_folder("level")
-		if saved_level:
+		if saved_level != null or saved_level != {}:
 			level = saved_level
 			_load_level(saved_level)
 		else:
@@ -80,17 +77,19 @@ func _ready():
 			_load_level(default_level)
 	
 	bg.set_bg(level_manager.background_id, level_manager.fade_color)
-	
+	var properties = level.get("properties", {})
 	var general_settings: Dictionary = {
-		"music": level.properties.get("music", "random"),
-		"level_type": level.properties.get("level_type", "race"),
-		"time": level.properties.get("time", 120),
-		"gravity": level.properties.get("gravity", 1.0),
-		"password": level.properties.get("password", ""),
-		"sfchm_chance": level.properties.get("sfchm_chance", 0),
-		"wind_chance": level.properties.get("wind_chance", 0),
-		"snow_chance": level.properties.get("snow_chance", 0),
-		"alien_chance": level.properties.get("alien_chance", 0)
+		"title": properties.get("title", ""),
+		"comment": properties.get("comment", ""),
+		"music": properties.get("music", "random"),
+		"level_type": properties.get("level_type", "race"),
+		"time": properties.get("time", 120),
+		"gravity": properties.get("gravity", 1.0),
+		"password": properties.get("password", ""),
+		"sfchm_chance": properties.get("sfchm_chance", 0),
+		"wind_chance": properties.get("wind_chance", 0),
+		"snow_chance": properties.get("snow_chance", 0),
+		"alien_chance": properties.get("alien_chance", 0)
 	}
 	
 	var level_settings_submenu = editor_menu.level_options_menu.level_settings_submenu
@@ -130,12 +129,26 @@ func _on_confirm_clear():
 
 
 func _on_load_pressed():
-	PopupManager.add_custom_popup(load_popup, {"mode": "level", "load_func": Callable(self, "_on_level_load")}, ui)
+	PopupManager.add_custom_popup(load_popup, {"mode": "level", "load_func": Callable(self, "_on_confirm_load")}, ui)
+
+
+func _on_confirm_load(level_folder = "", level_name = "", level_comment = ""):
+	_on_level_load(level_folder, level_name, level_comment)
 
 
 func _on_save_pressed():
 	LevelEditor.current_level = level_manager.encode_level()
-	PopupManager.add_custom_popup(save_popup, {"mode": "level", "current_data": LevelEditor.current_level}, ui)
+	PopupManager.add_custom_popup(save_popup, {"mode": "level", "save_func": Callable(self, "_on_confirm_save")}, ui)
+
+
+func _on_confirm_save(level_name: String, level_comment: String):
+	if level_name != "":
+		level_manager.title = level_name
+		level_manager.comment = level_comment
+		LevelEditor.current_level = level_manager.encode_level()
+		FileManager.save_to_file("level", LevelEditor.current_level, level_name, level_comment)
+	else:
+		PopupManager.add_message_popup("ERROR: No title was given. Please enter a title and try again.", ui)
 
 
 func _on_import_pressed():
@@ -164,7 +177,7 @@ func _on_test_pressed():
 	Main.set_scene(Main.TESTER, {"level": LevelEditor.current_level})
 
 
-func _on_level_load(level_folder = current_level_folder, level_name = "", level_comment = ""):
+func _on_level_load(level_folder = "", level_name = "", level_comment = ""):
 	editor_menu.disable_editing()
 	FileManager.set_current_folder("level", level_folder)
 	FileManager.set_current_name("level", level_name)

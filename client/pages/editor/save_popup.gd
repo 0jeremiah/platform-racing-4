@@ -3,6 +3,8 @@ extends ButtonPopup
 @onready var save = preload("res://pages/editor/save/save.tscn")
 
 var save_node = null
+var save_func = null
+var mode = ""
 
 
 func _ready() -> void:
@@ -14,21 +16,23 @@ func _ready() -> void:
 
 
 func init(init_params: Dictionary):
-	var mode = ""
-	var current_data = {}
 	if "mode" in init_params:
 		mode = init_params.mode
-	if "current_data" in init_params:
-		current_data = init_params.current_data
-	if !mode.is_empty() and !current_data.is_empty():
-		save_node.init(mode, current_data)
+	if "save_func" in init_params:
+		save_func = init_params.save_func
+	if mode != "":
+		save_node.init(mode)
 
 
 func _save():
-	# saving code goes here
-	queue_free()
+	if save_func != null:
+		var save_params = save_node.get_save_title_and_comment()
+		if save_params.title != "":
+			save_func.call(save_params.title, save_params.comment)
+			queue_free()
+		else:
+			PopupManager.add_message_popup("I'm not sure what would happen if you didn't enter a title, but it would probably destroy the world.", self)
 
 
 func _cancel():
-	# saving code goes here
 	queue_free()

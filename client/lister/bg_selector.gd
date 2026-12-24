@@ -29,6 +29,7 @@ func _ready() -> void:
 
 
 func display_list(list_array: Array):
+	list = list_array
 	for child in list_container.get_children():
 		child.queue_free()
 	loading_text.visible = false
@@ -40,25 +41,27 @@ func display_list(list_array: Array):
 
 
 func show_bgs():
-	list = Backgrounds.bg_dictionary.keys()
-	set_total_results(list.size())
+	var bg_list = []
+	for bg_key in Backgrounds.bg_dictionary.keys():
+		bg_list.append({"id": bg_key})
+	set_total_results(bg_list.size())
 	set_page(get_last_remembered_page())
-	display_list(list)
+	set_list(bg_list)
 
 
-func add_bg(bg_id: String):
-	if bg_id == "blank":
+func add_bg(bg_info: Dictionary):
+	if bg_info.id == "blank":
 		var new_bg_button = bg_button.instantiate()
 		new_bg_button.bg_selected.connect(call_colorpicker_popup)
 		new_bg_button.name = "blank"
 		add_node(new_bg_button)
-		new_bg_button.init(bg_id)
+		new_bg_button.init(bg_info.id)
 		new_bg_button.self_modulate = bg_color
-	elif bg_id in Backgrounds.bg_dictionary:
+	elif bg_info.id in Backgrounds.bg_dictionary:
 		var new_bg_button = bg_button.instantiate()
 		new_bg_button.bg_selected.connect(select_bg)
 		add_node(new_bg_button)
-		new_bg_button.init(bg_id)
+		new_bg_button.init(bg_info.id)
 
 
 func set_bg_color(new_bg_color: Color):

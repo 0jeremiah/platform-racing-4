@@ -26,6 +26,7 @@ func _ready() -> void:
 
 
 func display_list(list_array: Array):
+	list = list_array
 	for child in list_container.get_children():
 		child.queue_free()
 	loading_text.visible = false
@@ -37,19 +38,20 @@ func display_list(list_array: Array):
 
 
 func show_fonts():
-	list = FontManager.font_list.keys()
-	set_total_results(list.size())
+	var font_list = []
+	for font_key in FontManager.font_list.keys():
+		font_list.append({"id": font_key})
+	set_total_results(font_list.size())
 	set_page(get_last_remembered_page())
-	display_list(list)
+	set_list(font_list)
 
 
-func add_font(font_id: String):
-	if font_id in FontManager.font_list:
-		var new_font_button = font_button.instantiate()
-		new_font_button.font_clicked.connect(click_font)
-		new_font_button.font_selected.connect(select_font)
-		add_node(new_font_button)
-		new_font_button.init(font_id)
+func add_font(font_info: Dictionary):
+	var new_font_button = font_button.instantiate()
+	new_font_button.font_clicked.connect(click_font)
+	new_font_button.font_selected.connect(select_font)
+	add_node(new_font_button)
+	new_font_button.init(font_info.id)
 
 
 func add_fonts(font_array: Array):

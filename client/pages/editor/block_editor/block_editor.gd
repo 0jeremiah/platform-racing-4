@@ -10,6 +10,7 @@ static var current_block_name: String
 static var current_block_description: String
 static var block_editor: Node
 
+@onready var load_popup = preload("res://pages/editor/load_popup.gd")
 @onready var save_popup = preload("res://pages/editor/save_popup.gd")
 @onready var file_picker_popup = preload("res://ui/filepicker/filepicker_popup.gd")
 @onready var block_manager: BlockManager = $BlockManager
@@ -24,7 +25,8 @@ static var block_editor: Node
 @onready var editor_menu: Node2D = $UI/EditorMenu
 
 var default_block: Dictionary = {
-	"id": "c1",
+	"title": "",
+	"comment": "",
 	"settings": BlockManager.placeholder_block.settings,
 	"custom_image": {
 		"art_layers": [{
@@ -151,13 +153,27 @@ func _on_level_editor_pressed():
 
 
 func _on_load_pressed():
-	pass
+	PopupManager.add_custom_popup(load_popup, {"mode": "block", "load_func": Callable(self, "_on_confirm_load")}, ui)
+
+
+func _on_confirm_load(block_folder = "", block_name = "", block_comment = ""):
+	_on_block_load(block_folder, block_name, block_comment)
 
 
 func _on_save_pressed():
 	await RenderingServer.frame_post_draw
 	BlockEditor.current_block = block_manager.encode_block(editor_menu.block_options_menu.block_settings_submenu.block_settings)
-	PopupManager.add_custom_popup(save_popup, {"mode": "block", "current_data": BlockEditor.current_block}, ui)
+	PopupManager.add_custom_popup(save_popup, {"mode": "block", "save_func": Callable(self, "_on_confirm_save")}, ui)
+
+
+func _on_confirm_save(block_name: String, block_comment: String):
+	if block_name != "":
+		editor_menu.block_options_menu.block_settings_submenu.block_settings.title = block_name
+		editor_menu.block_options_menu.block_settings_submenu.block_settings.comment = block_comment
+		BlockEditor.current_block = block_manager.encode_block(editor_menu.block_options_menu.block_settings_submenu.block_settings)
+		FileManager.save_to_file("block", BlockEditor.current_block, block_name, block_comment)
+	else:
+		PopupManager.add_message_popup("ERROR: No title was given. Please enter a title and try again.", ui)
 
 
 func _on_import_pressed():
@@ -174,16 +190,17 @@ func _on_back_pressed():
 	await Main.set_scene(Main.TITLE)
 
 
-func _on_block_load(block_name = "", block_description = ""):
-	#FileManager.set_current_block_name(block_name)
-	#FileManager.set_current_block_description(block_description)
-	
-	var selected_block = default_block
-	if (block_name != ""):
-		selected_block = FileManager.load_from_file(block_name)
-	
+func _on_block_load(block_folder = "", block_name = "", block_comment = ""):
 	editor_menu.disable_editing()
+	FileManager.set_current_folder("block", block_folder)
+	FileManager.set_current_name("block", block_name)
+	FileManager.set_current_comment("block", block_comment)
 	block_manager.clear()
+	var selected_block = default_block
+	if (block_folder != ""):
+		var loaded_block = FileManager.load_from_folder("block", block_folder)
+		if !loaded_block.is_empty():
+			selected_block = loaded_block
 	BlockEditor.current_block = selected_block
 	await get_tree().create_timer(0.1).timeout
 	_load_block(selected_block)

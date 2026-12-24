@@ -6,8 +6,8 @@ var chunk_size = Vector2i(10, 10)
 
 func encode(level_layers: Node2D, level_manager: LevelManager) -> Dictionary:
 	var level = {
-		"title": LevelEditor.current_level_name,
-		"description": LevelEditor.current_level_description,
+		"title": level_manager.title,
+		"comment": level_manager.comment,
 		"map_layers": [],
 		"art_layers": [],
 		"properties": {
@@ -91,8 +91,8 @@ func encode_chunks(configurable_tile_map_layer: ConfigurableTileMapLayer) -> Arr
 
 func new_encode(level_layers: Node2D, level_manager: LevelManager) -> Dictionary:
 	var level = {
-		"title": LevelEditor.current_level_name,
-		"description": LevelEditor.current_level_description,
+		"title": level_manager.title,
+		"comment": level_manager.comment,
 		"map_layers": [],
 		"art_layers": [],
 		"properties": {

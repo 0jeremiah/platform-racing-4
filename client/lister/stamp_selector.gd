@@ -28,6 +28,7 @@ func _ready() -> void:
 
 
 func display_list(list_array: Array):
+	list = list_array
 	for child in list_container.get_children():
 		child.queue_free()
 	loading_text.visible = false
@@ -40,7 +41,7 @@ func display_list(list_array: Array):
 
 func change_category(new_category: String):
 	pagination_slug = ""
-	list = []
+	var category_list = []
 	if new_category in StampManager._stamp_categories:
 		selected_category = new_category
 		if new_category == "custom":
@@ -49,13 +50,13 @@ func change_category(new_category: String):
 			cache_slug = ""
 		pagination_slug = "stampselector-" + selected_category
 		var block_list = StampManager._stamp_categories.get(selected_category, [])
-		list = block_list
+		category_list = block_list
 		request_array = []
-		for block in list:
+		for block in category_list:
 			request_array.push_back(block.id)
-	set_total_results(list.size())
+	set_total_results(category_list.size())
 	set_page(get_last_remembered_page())
-	display_list(list)
+	set_list(category_list)
 
 
 func add_stamp(stamp_id: String):
