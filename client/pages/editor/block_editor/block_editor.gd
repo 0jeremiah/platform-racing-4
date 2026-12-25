@@ -94,9 +94,11 @@ func _ready():
 
 
 func _load_block(block_data: Dictionary):
-	editor_menu.can_edit = false
+	editor_menu.disable_editing()
+	block_manager.clear()
+	editor_camera.position = Vector2(0.0, 0.0)
 	block_manager.decode_block(block_data)
-	editor_menu.can_edit = true
+	editor_menu.enable_editing()
 	block_manager.block_layers._layers_loaded()
 
 
@@ -124,10 +126,6 @@ func is_valid_block(block_string: String) -> bool:
 			var test_settings = ConfigurableBlockSettings.new()
 			return test_settings.import_settings(block_data.settings)
 	return false
-
-
-func _enable_editing():
-	editor_menu.can_edit = true
 
 
 func _on_undo_pressed():
@@ -191,11 +189,9 @@ func _on_back_pressed():
 
 
 func _on_block_load(block_folder = "", block_name = "", block_comment = ""):
-	editor_menu.disable_editing()
 	FileManager.set_current_folder("block", block_folder)
 	FileManager.set_current_name("block", block_name)
 	FileManager.set_current_comment("block", block_comment)
-	block_manager.clear()
 	var selected_block = default_block
 	if (block_folder != ""):
 		var loaded_block = FileManager.load_from_folder("block", block_folder)
@@ -215,4 +211,3 @@ func _on_cursor_is_enabled(new_bool: bool) -> void:
 		cursor.activate()
 	else:
 		cursor.deactivate()
-	pass

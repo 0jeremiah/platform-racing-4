@@ -18,6 +18,7 @@ func init(stamp_id: String):
 	if stamp_id in StampManager._stamp_lookup:
 		id = stamp_id
 		stamp_button.texture_normal = StampManager.get_stamp_texture(stamp_id)
+		stamp_button.tooltip_text = StampManager._stamp_lookup[stamp_id].title + "\n" + StampManager._stamp_lookup[stamp_id].comment
 
 
 func click_stamp():

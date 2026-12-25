@@ -1,9 +1,6 @@
 extends Selector
 
-signal load_info_clicked
-signal load_info_selected
-
-var level_row = preload("res://pages/editor/load/level_row.tscn")
+var level_button = preload("res://engine/level/level_button.tscn")
 var block_button = preload("res://blocks/block_button.tscn")
 var selected_folder = ""
 var selected_title = ""
@@ -27,7 +24,7 @@ func _ready() -> void:
 	pagination.update_display()
 
 
-func init(new_mode: String):
+func init(new_mode: String) -> void:
 	mode = new_mode
 	if mode == "level":
 		load_columns = 1
@@ -38,10 +35,7 @@ func init(new_mode: String):
 		set_lister_height(500)
 		set_lister_h_separation(0)
 		set_lister_v_separation(0)
-		var level_list = FileManager.list_saved_files("level")
-		set_total_results(level_list.size())
-		set_page(get_last_remembered_page())
-		set_list(level_list)
+		render()
 	elif mode == "block":
 		load_columns = 10
 		results_per_page = load_rows * load_columns
@@ -51,13 +45,20 @@ func init(new_mode: String):
 		set_lister_height(300)
 		set_lister_h_separation(0)
 		set_lister_v_separation(0)
-		var block_list = FileManager.list_saved_files("block")
-		set_total_results(block_list.size())
-		set_page(get_last_remembered_page())
-		set_list(block_list)
+		render()
 
 
-func display_list(list_array: Array):
+func render() -> void:
+	var saved_files_list = []
+	match mode:
+		"level": saved_files_list = FileManager.list_saved_files("level"); cache_slug = "my_levels"
+		"block": saved_files_list = FileManager.list_saved_files("block"); cache_slug = "my_blocks"
+	set_total_results(saved_files_list.size())
+	set_page(get_last_remembered_page())
+	set_list(saved_files_list)
+
+
+func display_list(list_array: Array) -> void:
 	list = list_array
 	for child in list_container.get_children():
 		child.queue_free()
@@ -69,40 +70,19 @@ func display_list(list_array: Array):
 	add_load_infos(truncated_list)
 
 
-func add_load_info(load_info: Dictionary):
+func add_load_info(load_info: Dictionary) -> void:
 	if mode == "level":
-		var row = level_row.instantiate()
-		row.get_node("LevelLabel").text = load_info.title
-		if load_info.comment != "":
-			row.get_node("DescriptionLabel").text = load_info.comment
-		else:
-			row.get_node("DescriptionLabel").text = ""
-		add_node(row)
-		var button = row.get_node("Button")
-		button.button_down.connect(click_load_info.bind(load_info))
-		button.pressed.connect(select_load_info.bind(load_info))
+		var level = level_button.instantiate()
+		level.send_data = false
+		add_node_with_select_signal(level, "level_selected", load_info)
+		level.init(load_info.folder)
 	elif mode == "block":
-		pass
 		var block = block_button.instantiate()
-		#var block_title = save_info.title
-		#var block_comment = save_info.comment
-		#new_block_button.tooltip_text = save_info.title + "\n" + save_info.comment
-		var block_data = FileManager.load_from_folder("block", load_info.folder)
-		if block_data:
-			var texture = ImageTexture.create_from_image(BlockManager._load_custom_block_image(block_data.custom_image))
-			add_node(block)
-			block.set_block_texture(texture)
-			block.block_selected.connect(select_load_info.bind(load_info))
+		block.send_data = false
+		add_node_with_select_signal(block, "block_selected", load_info)
+		block.local_custom_block_init(load_info.folder)
 
 
-func add_load_infos(load_array: Array):
+func add_load_infos(load_array: Array) -> void:
 	for load_info in load_array:
 		add_load_info(load_info)
-
-
-func click_load_info(load_info_data: Dictionary):
-	emit_signal("load_info_clicked", load_info_data)
-
-
-func select_load_info(load_info_data: Dictionary):
-	emit_signal("load_info_selected", load_info_data)

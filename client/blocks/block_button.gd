@@ -7,6 +7,8 @@ signal block_selected
 @onready var teleport_block = $BlockButton/TeleportBlock
 var id: String = ""
 var settings: Dictionary = {}
+var folder = ""
+var data = {}
 var block_size: float = 48.0
 var send_data: bool = true
 
@@ -16,36 +18,45 @@ func _ready() -> void:
 	block_button.pressed.connect(select_block)
 
 
-func init(block_id: String, block_settings: Dictionary, is_custom_block: bool = false):
+func init(block_id: String, block_settings: Dictionary):
 	if block_id in BlockManager._blocks:
 		id = block_id
 		settings = block_settings
 		teleport_block.visible = false
-		if !is_custom_block:
-			block_button.texture_normal = BlockManager.get_block_texture(id)
-			var block_instance = BlockManager._blocks[id]
-			if block_instance.settings.has_side_type(ConfigurableBlockSideSettings.TELEPORT):
-				teleport_block.visible = true
-				teleport_block.texture = BlockManager.get_block_teleport_texture(id)
-				teleport_block.self_modulate = block_instance.settings.teleport_color
+		block_button.texture_normal = BlockManager.get_block_texture(id)
+		var block_instance = ConfigurableBlockSettings.new()
+		block_instance.import_settings(settings)
+		if block_instance.has_side_type(ConfigurableBlockSideSettings.TELEPORT):
+			teleport_block.visible = true
+			teleport_block.texture = BlockManager.get_block_teleport_texture(id)
+			teleport_block.self_modulate = block_instance.settings.teleport_color
+		block_button.tooltip_text = block_instance.title + "\n" + block_instance.comment
+		data = {"id": id, "settings": settings}
 
 
-func set_block_texture(texture: Texture):
-	block_button.texture_normal = texture
+func local_custom_block_init(block_folder: String):
+	folder = block_folder
+	var block_data = FileManager.load_from_folder("block", folder)
+	if !block_data.is_empty():
+		block_button.texture_normal = ImageTexture.create_from_image(BlockManager._load_custom_block_image(block_data.custom_image))
+		var title = block_data.get("title", "")
+		var comment = block_data.get("comment", "")
+		block_button.tooltip_text = title + "\n" + comment
+		data = {"folder": folder, "title": title, "comment": comment}
 
 
 func click_block():
-	if id:
+	if !data.is_empty():
 		if send_data:
-			emit_signal("block_clicked", {"id": id, "settings": settings})
+			emit_signal("block_clicked", data)
 		else:
 			emit_signal("block_clicked")
 
 
 func select_block():
-	if id:
+	if !data.is_empty():
 		if send_data:
-			emit_signal("block_selected", {"id": id, "settings": settings})
+			emit_signal("block_selected", data)
 		else:
 			emit_signal("block_selected")
 

@@ -65,7 +65,6 @@ func add_block(block_id: String):
 		var new_block_button = block_button.instantiate()
 		new_block_button.block_clicked.connect(click_block)
 		new_block_button.block_selected.connect(select_block)
-		new_block_button.tooltip_text = BlockManager._block_lookup[block_id].title + "\n" + BlockManager._block_lookup[block_id].comment
 		add_node(new_block_button)
 		new_block_button.init(block_id, tile_settings)
 

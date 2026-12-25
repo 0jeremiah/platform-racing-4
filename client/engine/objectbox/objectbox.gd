@@ -297,7 +297,8 @@ func move_object() -> void:
 
 
 func delete_object():
-	emit_signal("object_deleted", object_info)
+	if object_info.node != null:
+		emit_signal("object_deleted", object_info)
 	clear()
 	mode = "idle"
 
@@ -348,15 +349,16 @@ func _change_object_text(new_text: String):
 
 func _change_object_settings(new_settings: Variant):
 	object_info.settings = new_settings
-	emit_signal("object_settings_changed", object_info)
-	if object_info.position != object_info.node.position:
-		object_info.position = object_info.node.position
-	if object_info.rotation != object_info.node.rotation:
-		object_info.rotation = object_info.node.rotation_degrees
-	if ("size" in object_info.node and object_info.size != object_info.node.size) or ("texture" in object_info.node and object_info.size != object_info.node.texture.get_size()):
-		object_info.size = object_info.node.texture.get_size() if "texture" in object_info.node else object_info.node.size
-	if object_info.scale != object_info.node.scale:
-		object_info.scale = object_info.node.scale
+	if object_info.node != null:
+		emit_signal("object_settings_changed", object_info)
+		if object_info.position != object_info.node.position:
+			object_info.position = object_info.node.position
+		if object_info.rotation != object_info.node.rotation:
+			object_info.rotation = object_info.node.rotation_degrees
+		if ("size" in object_info.node and object_info.size != object_info.node.size) or ("texture" in object_info.node and object_info.size != object_info.node.texture.get_size()):
+			object_info.size = object_info.node.texture.get_size() if "texture" in object_info.node else object_info.node.size
+		if object_info.scale != object_info.node.scale:
+			object_info.scale = object_info.node.scale
 
 
 func maybe_update_object_text():
@@ -368,9 +370,9 @@ func maybe_update_object_text():
 
 
 func update_object_box():
-	if mode == "move":
+	if mode == "move" and object_info.node != null:
 		emit_signal("object_moved", object_info)
-	elif mode == "resize":
+	elif mode == "resize" and object_info.node != null:
 		emit_signal("object_resized", object_info)
 	elif mode == "text":
 		maybe_update_object_text()

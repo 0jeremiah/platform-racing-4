@@ -98,8 +98,8 @@ func _ready():
 
 
 func _load_level(level_data: Dictionary):
-	level_manager.clear()
 	editor_menu.disable_editing()
+	level_manager.clear()
 	editor_camera.position = Vector2(0.0, 0.0)
 	level_manager.decode_level(level_data)
 	editor_menu.enable_editing()
@@ -178,11 +178,9 @@ func _on_test_pressed():
 
 
 func _on_level_load(level_folder = "", level_name = "", level_comment = ""):
-	editor_menu.disable_editing()
 	FileManager.set_current_folder("level", level_folder)
 	FileManager.set_current_name("level", level_name)
 	FileManager.set_current_comment("level", level_comment)
-	level_manager.clear()
 	var selected_level = default_level
 	if (level_folder != ""):
 		var loaded_level = FileManager.load_from_folder("level", level_folder)
@@ -194,14 +192,11 @@ func _on_level_load(level_folder = "", level_name = "", level_comment = ""):
 
 
 func _on_request_editor_load():
-	editor_menu.disable_editing()
 	FileManager.set_current_folder("level", "")
 	FileManager.set_current_name("level", "")
 	FileManager.set_current_comment("level", "")
-	level_manager.clear()
 	await get_tree().create_timer(0.1).timeout
 	_load_level(LevelEditor.current_level)
-	editor_menu.enable_editing()
 
 
 func _on_control_event(event: Dictionary) -> void:
